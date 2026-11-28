@@ -345,4 +345,37 @@
     <string name="task_detail_reminder_delete_dialog_title">حذف التذكير؟</string>
     <string name="task_detail_reminder_delete_dialog_message">هل تريد حذف التذكير المجدول في %1$s · %2$s؟ سيتم إلغاء أي منبه معلق.</string>
     <string name="task_detail_reminder_toggle_desc">تفعيل التذكير أو إيقافه مؤقتاً</string>
+
+    <!-- Unit 4A.2D.3C: Task Detail Recurrence Management -->
+    <string name="task_detail_section_recurrence">التكرار</string>
+    <string name="task_detail_recurrence_add">إضافة تكرار</string>
+    <string name="task_detail_recurrence_empty">لم يتم تعيين قاعدة تكرار لهذه المهمة.</string>
+    <string name="task_detail_recurrence_requires_date_hint">أضف تاريخاً مجدولاً للمهمة قبل تعيين قاعدة تكرار.</string>
+    <string name="task_detail_recurrence_terminal_hint">لا يمكن إضافة قاعدة التكرار أو تعديلها أو حذفها أثناء اكتمال المهمة أو إلغائها.</string>
+    <string name="task_detail_recurrence_reopen_hint">أي تكرار تالٍ تم إنشاؤه مسبقاً يظل مستقلاً. إعادة فتح هذه المهمة وإكمالها مجدداً قد تنشئ تكراراً إضافياً.</string>
+    <string name="task_detail_recurrence_invalid_schedule_hint">تتطلب قاعدة التكرار هذه تاريخاً مجدولاً صالحاً يسبق تاريخ الانتهاء أو يساويه.</string>
+    <string name="task_detail_recurrence_every_1_day">كل 1 يوم</string>
+    <string name="task_detail_recurrence_every_n_days">كل %1$d يوم</string>
+    <string name="task_detail_recurrence_every_1_week">كل 1 أسبوع</string>
+    <string name="task_detail_recurrence_every_n_weeks">كل %1$d أسبوع</string>
+    <string name="task_detail_recurrence_every_1_month">كل 1 شهر</string>
+    <string name="task_detail_recurrence_every_n_months">كل %1$d شهر</string>
+    <string name="task_detail_recurrence_every_1_year">كل 1 سنة</string>
+    <string name="task_detail_recurrence_every_n_years">كل %1$d سنة</string>
+    <string name="task_detail_recurrence_days_summary">الأيام: %1$s</string>
+    <string name="task_detail_recurrence_same_weekday_summary">يتكرر في نفس يوم الأسبوع للمهمة</string>
+    <string name="task_detail_recurrence_end_date_value">ينتهي في %1$s</string>
+    <string name="task_detail_recurrence_add_title">إضافة تكرار</string>
+    <string name="task_detail_recurrence_edit_title">تعديل التكرار</string>
+    <string name="task_detail_recurrence_frequency_group">نمط التكرار</string>
+    <string name="task_detail_recurrence_days_group">أيام الأسبوع (الإثنين إلى الأحد)</string>
+    <string name="task_detail_recurrence_custom_days_hint">اختر يوماً واحداً أو أكثر. يتكرر كل %1$d أسبوع عبر الأيام المختارة.</string>
+    <string name="task_detail_recurrence_weekly_days_hint">اختياري: حدد أياماً، أو اتركها فارغة للتكرار في نفس يوم المهمة.</string>
+    <string name="task_detail_recurrence_delete_dialog_title">إزالة التكرار؟</string>
+    <string name="task_detail_recurrence_delete_dialog_message">هل تريد إزالة قاعدة التكرار من هذه المهمة؟ ستبقى المهمة وتذكيراتها كما هي.</string>
+    <string name="task_detail_recurrence_delete_desc">إزالة التكرار</string>
+    <string name="task_detail_recurrence_msg_added">تمت إضافة قاعدة التكرار.</string>
+    <string name="task_detail_recurrence_msg_updated">تم تحديث قاعدة التكرار.</string>
+    <string name="task_detail_recurrence_msg_deleted">تمت إزالة قاعدة التكرار.</string>
+    <string name="task_detail_msg_completed_recurring">تم إكمال المهمة، وأُنشئ التكرار التالي بتاريخ %1$s.</string>
 </resources>

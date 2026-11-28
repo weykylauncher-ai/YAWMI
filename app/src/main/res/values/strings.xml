@@ -337,4 +337,37 @@
     <string name="task_detail_reminder_delete_dialog_title">Delete reminder?</string>
     <string name="task_detail_reminder_delete_dialog_message">Delete the reminder scheduled for %1$s · %2$s? Any pending alarm will be cancelled.</string>
     <string name="task_detail_reminder_toggle_desc">Enable or pause reminder</string>
+
+    <!-- Unit 4A.2D.3C: Task Detail Recurrence Management -->
+    <string name="task_detail_section_recurrence">Recurrence</string>
+    <string name="task_detail_recurrence_add">Add recurrence</string>
+    <string name="task_detail_recurrence_empty">No recurrence rule set for this task.</string>
+    <string name="task_detail_recurrence_requires_date_hint">Add a scheduled date to this task before setting a recurrence rule.</string>
+    <string name="task_detail_recurrence_terminal_hint">Recurrence rules cannot be added, edited, or deleted while this task is completed or cancelled.</string>
+    <string name="task_detail_recurrence_reopen_hint">Any next occurrence already generated remains independent. Reopening and completing this task again may create an additional occurrence.</string>
+    <string name="task_detail_recurrence_invalid_schedule_hint">This recurrence rule requires a valid scheduled date on or before its end date.</string>
+    <string name="task_detail_recurrence_every_1_day">Every 1 day</string>
+    <string name="task_detail_recurrence_every_n_days">Every %1$d days</string>
+    <string name="task_detail_recurrence_every_1_week">Every 1 week</string>
+    <string name="task_detail_recurrence_every_n_weeks">Every %1$d weeks</string>
+    <string name="task_detail_recurrence_every_1_month">Every 1 month</string>
+    <string name="task_detail_recurrence_every_n_months">Every %1$d months</string>
+    <string name="task_detail_recurrence_every_1_year">Every 1 year</string>
+    <string name="task_detail_recurrence_every_n_years">Every %1$d years</string>
+    <string name="task_detail_recurrence_days_summary">Days: %1$s</string>
+    <string name="task_detail_recurrence_same_weekday_summary">Repeats on the task weekday</string>
+    <string name="task_detail_recurrence_end_date_value">Ends on %1$s</string>
+    <string name="task_detail_recurrence_add_title">Add recurrence</string>
+    <string name="task_detail_recurrence_edit_title">Edit recurrence</string>
+    <string name="task_detail_recurrence_frequency_group">Repeat pattern</string>
+    <string name="task_detail_recurrence_days_group">Weekdays (Monday to Sunday)</string>
+    <string name="task_detail_recurrence_custom_days_hint">Select one or more weekdays. Repeats every %1$d week(s) across the selected days.</string>
+    <string name="task_detail_recurrence_weekly_days_hint">Optional: pick weekdays, or leave unselected to repeat on the scheduled weekday.</string>
+    <string name="task_detail_recurrence_delete_dialog_title">Remove recurrence?</string>
+    <string name="task_detail_recurrence_delete_dialog_message">Remove the recurrence rule from this task? The task itself and its reminders will remain unchanged.</string>
+    <string name="task_detail_recurrence_delete_desc">Remove recurrence</string>
+    <string name="task_detail_recurrence_msg_added">Recurrence rule added.</string>
+    <string name="task_detail_recurrence_msg_updated">Recurrence rule updated.</string>
+    <string name="task_detail_recurrence_msg_deleted">Recurrence rule removed.</string>
+    <string name="task_detail_msg_completed_recurring">Task completed. Next occurrence scheduled for %1$s.</string>
 </resources>

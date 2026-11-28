@@ -163,6 +163,10 @@ fun TaskDetailScreen(
         is TaskDetailUiEvent.ActionSucceeded -> emitFeedback(context.getString(event.messageRes))
         is TaskDetailUiEvent.PostponeSucceeded ->
           emitFeedback(context.getString(R.string.task_detail_msg_postponed, event.formattedDate))
+        is TaskDetailUiEvent.RecurringTaskCompleted ->
+          emitFeedback(
+            context.getString(R.string.task_detail_msg_completed_recurring, event.nextScheduledDate)
+          )
         is TaskDetailUiEvent.ReminderSnoozed ->
           emitFeedback(
             context.getString(
@@ -621,6 +625,17 @@ fun TaskDetailScreen(
                 onDeleteReminder = viewModel::deleteReminder,
               )
             }
+
+            // 2c. Recurrence Management Card
+            TaskDetailRecurrenceCard(
+              task = task,
+              recurrence = state.recurrence,
+              showReopenWarning = state.showReopenRecurrenceWarning,
+              isMutating = state.isMutating,
+              localClock = localClock,
+              onSaveRecurrence = viewModel::saveRecurrence,
+              onRemoveRecurrence = viewModel::removeRecurrence,
+            )
 
             // 3. Description & Notes Card
             TaskDetailsContentCard(task = task)
