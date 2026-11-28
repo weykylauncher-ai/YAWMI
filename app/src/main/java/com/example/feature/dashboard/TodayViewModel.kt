@@ -39,7 +39,7 @@ import kotlinx.coroutines.launch
 
 data class TodayUiState(
   val isLoading: Boolean = true,
-  val todayDate: LocalDate = LocalDate.now(),
+  val todayDate: LocalDate = LocalDate.MIN,
   val greetingPeriod: GreetingPeriod = GreetingPeriod.MORNING,
   val metrics: TodayDashboardMetrics =
     TodayDashboardMetrics(
