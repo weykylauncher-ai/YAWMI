@@ -17,17 +17,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Snooze
 import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -64,7 +63,14 @@ import com.example.domain.task.TaskReminderRules
 import com.example.domain.task.TaskRules
 import com.example.feature.tasks.components.TaskScheduleFormatters
 import com.example.feature.tasks.components.YawmiTimePickerDialog
+import com.example.ui.components.YawmiMetallicAlertDialog
+import com.example.ui.components.YawmiMetallicDialogConfirmButton
+import com.example.ui.components.YawmiMetallicFilterChip
+import com.example.ui.components.YawmiMetallicOutlinedButton
+import com.example.ui.theme.GOLD_ANTIQUE
+import com.example.ui.theme.GOLD_BASE
 import com.example.ui.theme.JetBrainsMonoFontFamily
+import com.example.ui.theme.LocalYawmiMetallicPalette
 import com.example.ui.theme.LocalYawmiSemanticColors
 import java.time.LocalTime
 
@@ -148,8 +154,16 @@ fun TaskDetailRemindersCard(
   }
 
   deletingReminder?.let { target ->
-    AlertDialog(
+    YawmiMetallicAlertDialog(
       onDismissRequest = { deletingReminder = null },
+      icon = {
+        Icon(
+          imageVector = Icons.Outlined.DeleteOutline,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.error,
+          modifier = Modifier.size(18.dp),
+        )
+      },
       title = { Text(stringResource(R.string.task_detail_reminder_delete_dialog_title)) },
       text = {
         Text(
@@ -161,29 +175,21 @@ fun TaskDetailRemindersCard(
         )
       },
       confirmButton = {
-        Button(
+        YawmiMetallicDialogConfirmButton(
           onClick = {
             deletingReminder = null
             onDeleteReminder(target.id)
           },
-          colors =
-            ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.error,
-              contentColor = MaterialTheme.colorScheme.onError,
-            ),
-          modifier =
-            Modifier.minimumInteractiveComponentSize()
-              .testTag("task_detail_reminder_delete_confirm_btn"),
+          isDestructive = true,
+          modifier = Modifier.testTag("task_detail_reminder_delete_confirm_btn"),
         ) {
           Text(stringResource(R.string.action_delete))
         }
       },
       dismissButton = {
-        TextButton(
+        YawmiMetallicOutlinedButton(
           onClick = { deletingReminder = null },
-          modifier =
-            Modifier.minimumInteractiveComponentSize()
-              .testTag("task_detail_reminder_delete_cancel_btn"),
+          modifier = Modifier.testTag("task_detail_reminder_delete_cancel_btn"),
         ) {
           Text(stringResource(R.string.action_cancel))
         }
@@ -514,7 +520,7 @@ private fun TaskDetailReminderRow(
 
         IconButton(
           onClick = onDeleteClick,
-          enabled = !isMutating,
+          enabled = isTaskActive && !isMutating,
           modifier =
             Modifier.minimumInteractiveComponentSize()
               .testTag("task_detail_reminder_delete_${reminder.id}"),
@@ -522,7 +528,9 @@ private fun TaskDetailReminderRow(
           Icon(
             imageVector = Icons.Outlined.Delete,
             contentDescription = stringResource(R.string.task_reminder_remove_desc),
-            tint = MaterialTheme.colorScheme.error,
+            tint =
+              if (isTaskActive && !isMutating) MaterialTheme.colorScheme.error
+              else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
           )
         }
       }
@@ -601,8 +609,19 @@ private fun AddTaskReminderDialog(
       60 to R.string.task_reminder_preset_1h,
     )
 
-  AlertDialog(
+  val palette = LocalYawmiMetallicPalette.current
+  val dividerColor =
+    if (palette.isDark) GOLD_BASE.copy(alpha = 0.24f) else GOLD_ANTIQUE.copy(alpha = 0.22f)
+
+  YawmiMetallicAlertDialog(
     onDismissRequest = onDismiss,
+    icon = {
+      Icon(
+        imageVector = Icons.Outlined.NotificationsActive,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
+    },
     title = { Text(stringResource(R.string.task_detail_reminder_add_title)) },
     text = {
       Column(
@@ -620,14 +639,12 @@ private fun AddTaskReminderDialog(
           verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
           presets.forEach { (offset, labelRes) ->
-            FilterChip(
+            YawmiMetallicFilterChip(
               selected = false,
               enabled = hasScheduledDate && hasStartTime,
-              onClick = { onSelectRelativeOffset(offset) },
+              onSelectedChange = { onSelectRelativeOffset(offset) },
               label = { Text(stringResource(labelRes)) },
-              modifier =
-                Modifier.minimumInteractiveComponentSize()
-                  .testTag("task_detail_reminder_add_preset_$offset"),
+              modifier = Modifier.testTag("task_detail_reminder_add_preset_$offset"),
             )
           }
         }
@@ -640,7 +657,7 @@ private fun AddTaskReminderDialog(
           )
         }
 
-        HorizontalDivider()
+        HorizontalDivider(color = dividerColor)
 
         Text(
           text = stringResource(R.string.task_detail_reminder_explicit_group),
@@ -648,12 +665,11 @@ private fun AddTaskReminderDialog(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        OutlinedButton(
+        YawmiMetallicOutlinedButton(
           onClick = onPickExplicitTime,
           enabled = hasScheduledDate,
           modifier =
             Modifier.fillMaxWidth()
-              .minimumInteractiveComponentSize()
               .testTag("task_detail_reminder_add_custom_btn"),
         ) {
           Icon(
@@ -666,13 +682,10 @@ private fun AddTaskReminderDialog(
         }
       }
     },
-    confirmButton = {},
     dismissButton = {
-      TextButton(
+      YawmiMetallicOutlinedButton(
         onClick = onDismiss,
-        modifier =
-          Modifier.minimumInteractiveComponentSize()
-            .testTag("task_detail_add_reminder_cancel_btn"),
+        modifier = Modifier.testTag("task_detail_add_reminder_cancel_btn"),
       ) {
         Text(stringResource(R.string.action_cancel))
       }
@@ -698,9 +711,19 @@ private fun EditTaskReminderDialog(
       30 to R.string.task_reminder_preset_30m,
       60 to R.string.task_reminder_preset_1h,
     )
+  val palette = LocalYawmiMetallicPalette.current
+  val dividerColor =
+    if (palette.isDark) GOLD_BASE.copy(alpha = 0.24f) else GOLD_ANTIQUE.copy(alpha = 0.22f)
 
-  AlertDialog(
+  YawmiMetallicAlertDialog(
     onDismissRequest = onDismiss,
+    icon = {
+      Icon(
+        imageVector = Icons.Outlined.Schedule,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
+    },
     title = { Text(stringResource(R.string.task_detail_reminder_edit_title)) },
     text = {
       Column(
@@ -732,14 +755,12 @@ private fun EditTaskReminderDialog(
             // Schema v1 offsetMinutes == 0 is ambiguous (relative 0m vs explicit), so never infer
             // preset 0 as selected solely from offsetMinutes == 0.
             val isSelected = reminder.offsetMinutes > 0 && reminder.offsetMinutes == offset
-            FilterChip(
+            YawmiMetallicFilterChip(
               selected = isSelected,
               enabled = hasScheduledDate && hasStartTime,
-              onClick = { onSelectRelativeOffset(offset) },
+              onSelectedChange = { onSelectRelativeOffset(offset) },
               label = { Text(stringResource(labelRes)) },
-              modifier =
-                Modifier.minimumInteractiveComponentSize()
-                  .testTag("task_detail_reminder_edit_preset_$offset"),
+              modifier = Modifier.testTag("task_detail_reminder_edit_preset_$offset"),
             )
           }
         }
@@ -752,7 +773,7 @@ private fun EditTaskReminderDialog(
           )
         }
 
-        HorizontalDivider()
+        HorizontalDivider(color = dividerColor)
 
         Text(
           text = stringResource(R.string.task_detail_reminder_explicit_group),
@@ -760,12 +781,11 @@ private fun EditTaskReminderDialog(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        OutlinedButton(
+        YawmiMetallicOutlinedButton(
           onClick = onPickExplicitTime,
           enabled = hasScheduledDate,
           modifier =
             Modifier.fillMaxWidth()
-              .minimumInteractiveComponentSize()
               .testTag("task_detail_reminder_edit_custom_btn"),
         ) {
           Icon(
@@ -778,13 +798,10 @@ private fun EditTaskReminderDialog(
         }
       }
     },
-    confirmButton = {},
     dismissButton = {
-      TextButton(
+      YawmiMetallicOutlinedButton(
         onClick = onDismiss,
-        modifier =
-          Modifier.minimumInteractiveComponentSize()
-            .testTag("task_detail_edit_reminder_cancel_btn"),
+        modifier = Modifier.testTag("task_detail_edit_reminder_cancel_btn"),
       ) {
         Text(stringResource(R.string.action_cancel))
       }
@@ -807,8 +824,15 @@ private fun SnoozeReminderDialog(
       60 to R.string.task_detail_reminder_snooze_1h,
     )
 
-  AlertDialog(
+  YawmiMetallicAlertDialog(
     onDismissRequest = onDismiss,
+    icon = {
+      Icon(
+        imageVector = Icons.Outlined.Snooze,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
+    },
     title = { Text(stringResource(R.string.task_detail_reminder_snooze_title)) },
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -822,11 +846,9 @@ private fun SnoozeReminderDialog(
           verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           durations.forEach { (minutes, labelRes) ->
-            OutlinedButton(
+            YawmiMetallicOutlinedButton(
               onClick = { onSelectDuration(minutes) },
-              modifier =
-                Modifier.minimumInteractiveComponentSize()
-                  .testTag("task_detail_snooze_option_$minutes"),
+              modifier = Modifier.testTag("task_detail_snooze_option_$minutes"),
             ) {
               Text(stringResource(labelRes))
             }
@@ -834,12 +856,10 @@ private fun SnoozeReminderDialog(
         }
       }
     },
-    confirmButton = {},
     dismissButton = {
-      TextButton(
+      YawmiMetallicOutlinedButton(
         onClick = onDismiss,
-        modifier =
-          Modifier.minimumInteractiveComponentSize().testTag("task_detail_snooze_cancel_btn"),
+        modifier = Modifier.testTag("task_detail_snooze_cancel_btn"),
       ) {
         Text(stringResource(R.string.action_cancel))
       }

@@ -395,6 +395,50 @@ class Unit4A2DTimePickerAndEditorTest {
     assertEquals(1, savedReminders.size)
     assertEquals(10, savedReminders.single().offsetMinutes)
   }
+
+  @Test
+  fun unscheduledTimesEnteredFirst_nextDaySwitchIsEnabledAutoSelectsTodayAndSaves() {
+    var savedTask: TaskEntity? = null
+
+    composeTestRule.setContent {
+      ProvideYawmiLocale(language = AppLanguage.ARABIC) {
+        YawmiTheme(themeMode = AppThemeMode.DARK) {
+          TaskEditorSheet(
+            existingTask = null,
+            categories = emptyList(),
+            taskUseCases = taskUseCases,
+            taskReminderUseCases = container.taskReminderUseCases,
+            localClock = clock,
+            onManageCategoriesClick = {},
+            onSaved = { savedTask = it },
+            onDismiss = {},
+          )
+        }
+      }
+    }
+
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("task_title_input").performScrollTo().performTextInput("مناوبة مسائية")
+    composeTestRule.pickTimeInDialog(buttonTag = "task_start_time_btn", hour = "21", minute = "00")
+    composeTestRule.pickTimeInDialog(buttonTag = "task_end_time_btn", hour = "07", minute = "00")
+
+    // Even when starting from Unscheduled, setting both times enables Next-Day switch
+    composeTestRule.onNodeWithTag("task_next_day_switch").performScrollTo().assertIsEnabled()
+    composeTestRule.onNodeWithTag("task_next_day_switch").performClick()
+    composeTestRule.waitForIdle()
+
+    composeTestRule.onNodeWithTag("task_next_day_switch").assertIsOn()
+    composeTestRule.onNodeWithText("27 نوفمبر 2026، 21:00 ← 28 نوفمبر 2026، 07:00").performScrollTo().assertIsDisplayed()
+    composeTestRule.onNodeWithText("10 ساعات").performScrollTo().assertIsDisplayed()
+
+    composeTestRule.onNodeWithTag("task_save_btn").performScrollTo().performClick()
+    composeTestRule.waitUntil(timeoutMillis = 5_000L) { savedTask != null }
+    val created = savedTask!!
+    assertEquals("2026-11-27", created.scheduledDate)
+    assertEquals("21:00", created.startTime)
+    assertEquals("07:00", created.endTime)
+    assertTrue(TaskRules.inferSpansNextDay(created.startTime, created.endTime))
+  }
 }
 
 private fun ComposeContentTestRule.setTimeInputValues(hour: String, minute: String) {

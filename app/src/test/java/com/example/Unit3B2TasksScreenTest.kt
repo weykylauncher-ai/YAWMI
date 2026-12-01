@@ -7,7 +7,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -19,6 +22,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.example.core.di.DefaultAppContainer
 import com.example.core.i18n.ProvideYawmiLocale
@@ -285,6 +289,14 @@ class Unit3B2TasksScreenTest {
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("tasks_sort_btn").performClick()
     composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("tasks_sort_menu").assertIsDisplayed()
+    composeTestRule.onNodeWithTag("tasks_sort_schedule").assertIsSelected().assertHeightIsAtLeast(48.dp)
+    composeTestRule.onNodeWithTag("tasks_sort_priority").assertIsNotSelected()
+    composeTestRule.onNodeWithTag("tasks_sort_title").assertIsNotSelected().assertHeightIsAtLeast(48.dp)
+    composeTestRule.onNodeWithText("الجدول الزمني").assertIsDisplayed()
+    composeTestRule.onNodeWithText("الأولوية").assertIsDisplayed()
+    composeTestRule.onNodeWithText("الأحدث").assertIsDisplayed()
+    composeTestRule.onNodeWithText("العنوان").assertIsDisplayed()
     composeTestRule.onNodeWithTag("tasks_sort_title").performClick()
     composeTestRule.waitForIdle()
     // Under TITLE_ASC, unscheduled section header is hidden and all 3 tasks remain accessible

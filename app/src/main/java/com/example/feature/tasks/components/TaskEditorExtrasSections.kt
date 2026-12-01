@@ -1,7 +1,6 @@
 package com.example.feature.tasks.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,31 +21,35 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Repeat
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.core.preferences.AppLanguage
 import com.example.data.local.entity.RecurrenceFrequency
+import com.example.data.local.entity.ReminderScheduleState
 import com.example.domain.task.TaskRecurrenceRules
 import com.example.domain.task.TaskRules
+import com.example.ui.components.YawmiMetallicIconBadge
+import com.example.ui.components.YawmiOpaqueCardTier
 import com.example.ui.theme.JetBrainsMonoFontFamily
-import com.example.ui.theme.LocalYawmiSemanticColors
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
@@ -64,6 +67,11 @@ data class DraftReminderItem(
   val existingId: String? = null,
   val offsetMinutes: Int? = null,
   val explicitTime: String? = null,
+  val isEnabled: Boolean = true,
+  val scheduleState: ReminderScheduleState? = null,
+  val triggerDate: String? = null,
+  val triggerTime: String? = null,
+  val requestReEnable: Boolean = false,
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -76,8 +84,10 @@ fun TaskEditorRecurrenceSection(
   onOpenEndDatePicker: () -> Unit,
   hasScheduledDate: Boolean,
   modifier: Modifier = Modifier,
+  isTaskActive: Boolean = true,
 ) {
-  val semantic = LocalYawmiSemanticColors.current
+  val goldAccentColor = taskEditorGoldAccentColor()
+  val goldDividerColor = taskEditorGoldDividerColor()
   val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
   val language = if (isRtl) AppLanguage.ARABIC else AppLanguage.ENGLISH
   val dayLocale = if (isRtl) Locale.forLanguageTag("ar") else Locale.ENGLISH
@@ -89,11 +99,23 @@ fun TaskEditorRecurrenceSection(
       frequencyLabel(draft.frequency)
     }
 
+  val cardShape = MaterialTheme.shapes.large
   Surface(
-    shape = MaterialTheme.shapes.medium,
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
-    border = BorderStroke(1.dp, semantic.borderSubtle),
-    modifier = modifier.fillMaxWidth(),
+    shape = cardShape,
+    color = Color.Transparent,
+    border = null,
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .taskEditorGoldFrame(
+          cornerRadius = 16.dp,
+          shape = cardShape,
+          showCornerGlint = true,
+          useOpaqueSurface = true,
+          tier = YawmiOpaqueCardTier.PROMINENT,
+          showWave = true,
+          showSecondaryGlint = true,
+        ),
   ) {
     Column(modifier = Modifier.fillMaxWidth()) {
       Row(
@@ -105,18 +127,20 @@ fun TaskEditorRecurrenceSection(
             .testTag("task_recurrence_toggle"),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Icon(
-          imageVector = Icons.Outlined.Repeat,
-          contentDescription = null,
-          tint =
-            if (draft.enabled) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.size(18.dp),
-        )
+        YawmiMetallicIconBadge(highlighted = draft.enabled, size = 30.dp) {
+          Icon(
+            imageVector = Icons.Outlined.Repeat,
+            contentDescription = null,
+            tint =
+              if (draft.enabled) goldAccentColor
+              else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(16.dp),
+          )
+        }
         Spacer(modifier = Modifier.width(10.dp))
         Text(
           text = stringResource(R.string.task_recurrence_optional_title),
-          style = MaterialTheme.typography.titleSmall,
+          style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
           color = MaterialTheme.colorScheme.onSurface,
           modifier = Modifier.weight(1f),
         )
@@ -124,7 +148,7 @@ fun TaskEditorRecurrenceSection(
           text = summaryText,
           style = MaterialTheme.typography.labelMedium,
           color =
-            if (draft.enabled) MaterialTheme.colorScheme.primary
+            if (draft.enabled) goldAccentColor
             else MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier.padding(end = 6.dp).testTag("task_recurrence_summary"),
         )
@@ -147,23 +171,39 @@ fun TaskEditorRecurrenceSection(
               .testTag("task_recurrence_content"),
           verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-          HorizontalDivider(color = semantic.borderSubtle)
+          HorizontalDivider(color = goldDividerColor)
+
+          if (!isTaskActive) {
+            Surface(
+              shape = MaterialTheme.shapes.small,
+              color = MaterialTheme.colorScheme.surfaceVariant,
+              modifier = Modifier.fillMaxWidth().testTag("task_editor_recurrence_terminal_hint"),
+            ) {
+              Text(
+                text = stringResource(R.string.task_editor_recurrence_terminal_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+              )
+            }
+          }
 
           FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
           ) {
-            FilterChip(
+            TaskEditorGoldFilterChip(
               selected = !draft.enabled,
+              enabled = isTaskActive,
               onClick = { onDraftChange(draft.copy(enabled = false)) },
               label = { Text(stringResource(R.string.task_recurrence_none)) },
-              modifier =
-                Modifier.minimumInteractiveComponentSize().testTag("task_recurrence_freq_none"),
+              modifier = Modifier.testTag("task_recurrence_freq_none"),
             )
             RecurrenceFrequency.entries.forEach { freq ->
-              FilterChip(
+              TaskEditorGoldFilterChip(
                 selected = draft.enabled && draft.frequency == freq,
+                enabled = isTaskActive,
                 onClick = {
                   onDraftChange(
                     draft.copy(
@@ -173,9 +213,7 @@ fun TaskEditorRecurrenceSection(
                   )
                 },
                 label = { Text(frequencyLabel(freq)) },
-                modifier =
-                  Modifier.minimumInteractiveComponentSize()
-                    .testTag("task_recurrence_freq_${freq.name.lowercase()}"),
+                modifier = Modifier.testTag("task_recurrence_freq_${freq.name.lowercase()}"),
               )
             }
           }
@@ -210,7 +248,7 @@ fun TaskEditorRecurrenceSection(
                       onDraftChange(draft.copy(interval = draft.interval - 1))
                     }
                   },
-                  enabled = draft.interval > 1,
+                  enabled = isTaskActive && draft.interval > 1,
                   modifier =
                     Modifier.minimumInteractiveComponentSize()
                       .testTag("task_recurrence_interval_dec"),
@@ -228,6 +266,7 @@ fun TaskEditorRecurrenceSection(
                 )
                 IconButton(
                   onClick = { onDraftChange(draft.copy(interval = draft.interval + 1)) },
+                  enabled = isTaskActive,
                   modifier =
                     Modifier.minimumInteractiveComponentSize()
                       .testTag("task_recurrence_interval_inc"),
@@ -252,30 +291,37 @@ fun TaskEditorRecurrenceSection(
                 DayOfWeek.entries.forEach { day ->
                   val bit = TaskRecurrenceRules.dayBit(day)
                   val selected = (draft.daysOfWeekMask and bit) != 0
-                  FilterChip(
+                  TaskEditorGoldFilterChip(
                     selected = selected,
+                    enabled = isTaskActive,
                     onClick = {
                       val nextMask = draft.daysOfWeekMask xor bit
                       onDraftChange(draft.copy(daysOfWeekMask = nextMask))
                     },
                     label = { Text(day.getDisplayName(TextStyle.SHORT, dayLocale)) },
-                    modifier =
-                      Modifier.minimumInteractiveComponentSize()
-                        .testTag("task_recurrence_day_${day.name.lowercase()}"),
+                    modifier = Modifier.testTag("task_recurrence_day_${day.name.lowercase()}"),
                   )
                 }
               }
             }
 
             val parsedEndDate = TaskRules.parseStrictIsoDate(draft.endDate)
+            val endDateTileShape = MaterialTheme.shapes.medium
             Surface(
-              shape = MaterialTheme.shapes.small,
-              color = MaterialTheme.colorScheme.surfaceContainer,
-              border = BorderStroke(1.dp, semantic.borderSubtle),
+              shape = endDateTileShape,
+              color = Color.Transparent,
+              border = null,
               modifier =
                 Modifier.fillMaxWidth()
                   .minimumInteractiveComponentSize()
-                  .clickable(onClick = onOpenEndDatePicker)
+                  .taskEditorGoldFrame(
+                    cornerRadius = 12.dp,
+                    shape = endDateTileShape,
+                    showCornerGlint = false,
+                    useOpaqueSurface = true,
+                    tier = YawmiOpaqueCardTier.STANDARD,
+                  )
+                  .clickable(enabled = isTaskActive, onClick = onOpenEndDatePicker)
                   .testTag("task_recurrence_end_date_btn"),
             ) {
               Row(
@@ -285,7 +331,9 @@ fun TaskEditorRecurrenceSection(
                 Icon(
                   imageVector = Icons.Outlined.Event,
                   contentDescription = null,
-                  tint = MaterialTheme.colorScheme.primary,
+                  tint =
+                    if (parsedEndDate != null) goldAccentColor
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
                   modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -306,6 +354,7 @@ fun TaskEditorRecurrenceSection(
                 if (draft.endDate.isNotBlank()) {
                   IconButton(
                     onClick = { onDraftChange(draft.copy(endDate = "")) },
+                    enabled = isTaskActive,
                     modifier =
                       Modifier.minimumInteractiveComponentSize()
                         .testTag("task_recurrence_end_date_clear"),
@@ -338,20 +387,44 @@ fun TaskEditorRemindersSection(
   onOpenCustomTimePicker: () -> Unit,
   onRemoveReminder: (String) -> Unit,
   modifier: Modifier = Modifier,
+  isTaskActive: Boolean = true,
+  onToggleReEnableReminder: (String) -> Unit = {},
 ) {
-  val semantic = LocalYawmiSemanticColors.current
+  val goldAccentColor = taskEditorGoldAccentColor()
+  val goldDividerColor = taskEditorGoldDividerColor()
+  val activeCount = reminders.count { it.isEnabled || it.requestReEnable }
+  val pausedCount = reminders.count { it.existingId != null && !it.isEnabled && !it.requestReEnable }
   val summaryText =
-    if (reminders.isEmpty()) {
-      stringResource(R.string.task_reminders_empty_summary)
-    } else {
-      stringResource(R.string.task_reminders_count_summary, reminders.size.toString())
+    when {
+      reminders.isEmpty() -> stringResource(R.string.task_reminders_empty_summary)
+      activeCount == 0 && pausedCount > 0 ->
+        stringResource(R.string.task_reminders_paused_only_summary, pausedCount.toString())
+      pausedCount > 0 ->
+        stringResource(
+          R.string.task_reminders_mixed_summary,
+          activeCount.toString(),
+          pausedCount.toString(),
+        )
+      else -> stringResource(R.string.task_reminders_count_summary, reminders.size.toString())
     }
 
+  val cardShape = MaterialTheme.shapes.large
   Surface(
-    shape = MaterialTheme.shapes.medium,
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
-    border = BorderStroke(1.dp, semantic.borderSubtle),
-    modifier = modifier.fillMaxWidth(),
+    shape = cardShape,
+    color = Color.Transparent,
+    border = null,
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .taskEditorGoldFrame(
+          cornerRadius = 16.dp,
+          shape = cardShape,
+          showCornerGlint = true,
+          useOpaqueSurface = true,
+          tier = YawmiOpaqueCardTier.PROMINENT,
+          showWave = true,
+          showSecondaryGlint = true,
+        ),
   ) {
     Column(modifier = Modifier.fillMaxWidth()) {
       Row(
@@ -363,18 +436,20 @@ fun TaskEditorRemindersSection(
             .testTag("task_reminders_toggle"),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Icon(
-          imageVector = Icons.Outlined.NotificationsNone,
-          contentDescription = null,
-          tint =
-            if (reminders.isNotEmpty()) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.size(18.dp),
-        )
+        YawmiMetallicIconBadge(highlighted = activeCount > 0, size = 30.dp) {
+          Icon(
+            imageVector = Icons.Outlined.NotificationsNone,
+            contentDescription = null,
+            tint =
+              if (activeCount > 0) goldAccentColor
+              else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(16.dp),
+          )
+        }
         Spacer(modifier = Modifier.width(10.dp))
         Text(
           text = stringResource(R.string.task_reminders_optional_title),
-          style = MaterialTheme.typography.titleSmall,
+          style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
           color = MaterialTheme.colorScheme.onSurface,
           modifier = Modifier.weight(1f),
         )
@@ -382,7 +457,7 @@ fun TaskEditorRemindersSection(
           text = summaryText,
           style = MaterialTheme.typography.labelMedium,
           color =
-            if (reminders.isNotEmpty()) MaterialTheme.colorScheme.primary
+            if (activeCount > 0) goldAccentColor
             else MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier.padding(end = 6.dp).testTag("task_reminders_summary"),
         )
@@ -405,7 +480,22 @@ fun TaskEditorRemindersSection(
               .testTag("task_reminders_content"),
           verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-          HorizontalDivider(color = semantic.borderSubtle)
+          HorizontalDivider(color = goldDividerColor)
+
+          if (!isTaskActive) {
+            Surface(
+              shape = MaterialTheme.shapes.small,
+              color = MaterialTheme.colorScheme.surfaceVariant,
+              modifier = Modifier.fillMaxWidth().testTag("task_editor_reminders_terminal_hint"),
+            ) {
+              Text(
+                text = stringResource(R.string.task_editor_reminders_terminal_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+              )
+            }
+          }
 
           val presets =
             listOf(
@@ -422,40 +512,41 @@ fun TaskEditorRemindersSection(
           ) {
             presets.forEach { (offsetMinutes, labelRes) ->
               val alreadyAdded =
-                reminders.any { it.offsetMinutes == offsetMinutes && it.explicitTime == null }
-              FilterChip(
+                reminders.any {
+                  it.offsetMinutes == offsetMinutes &&
+                    it.explicitTime == null &&
+                    (it.isEnabled || it.requestReEnable)
+                }
+              TaskEditorGoldFilterChip(
                 selected = alreadyAdded,
-                enabled = hasScheduledDate && hasStartTime,
+                enabled = isTaskActive && hasScheduledDate && hasStartTime,
                 onClick = { onAddRelativeOffset(offsetMinutes) },
                 label = { Text(stringResource(labelRes)) },
-                modifier =
-                  Modifier.minimumInteractiveComponentSize()
-                    .testTag("task_reminder_preset_$offsetMinutes"),
+                modifier = Modifier.testTag("task_reminder_preset_$offsetMinutes"),
               )
             }
           }
 
-          if (!hasScheduledDate) {
-            Text(
-              text = stringResource(R.string.task_reminder_explicit_hint),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          } else if (!hasStartTime) {
-            Text(
-              text = stringResource(R.string.task_reminder_relative_hint),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+          if (isTaskActive) {
+            if (!hasScheduledDate) {
+              Text(
+                text = stringResource(R.string.task_reminder_explicit_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            } else if (!hasStartTime) {
+              Text(
+                text = stringResource(R.string.task_reminder_relative_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
           }
 
-          OutlinedButton(
+          TaskEditorGoldFramedButton(
             onClick = onOpenCustomTimePicker,
-            enabled = hasScheduledDate,
-            modifier =
-              Modifier.fillMaxWidth()
-                .minimumInteractiveComponentSize()
-                .testTag("task_reminder_add_custom_btn"),
+            enabled = isTaskActive && hasScheduledDate,
+            modifier = Modifier.fillMaxWidth().testTag("task_reminder_add_custom_btn"),
           ) {
             Icon(
               imageVector = Icons.Outlined.Add,
@@ -467,33 +558,143 @@ fun TaskEditorRemindersSection(
           }
 
           reminders.forEachIndexed { index, item ->
+            val isPausedExisting = item.existingId != null && !item.isEnabled
+            val isRelativeNeedingStartTime =
+              item.explicitTime == null && (item.offsetMinutes ?: 0) > 0
+            val meetsScheduleReqs =
+              hasScheduledDate && (!isRelativeNeedingStartTime || hasStartTime)
+            val canToggleReEnable = isTaskActive && meetsScheduleReqs
+            val draftTileShape = MaterialTheme.shapes.medium
+
             Surface(
-              shape = MaterialTheme.shapes.small,
-              color = MaterialTheme.colorScheme.surfaceContainer,
-              border = BorderStroke(1.dp, semantic.borderSubtle),
-              modifier = Modifier.fillMaxWidth().testTag("task_reminder_draft_item_$index"),
+              shape = draftTileShape,
+              color =
+                if (isPausedExisting && !item.requestReEnable) {
+                  MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                } else {
+                  Color.Transparent
+                },
+              border = null,
+              modifier =
+                Modifier.fillMaxWidth()
+                  .taskEditorGoldFrame(
+                    cornerRadius = 12.dp,
+                    shape = draftTileShape,
+                    showCornerGlint = false,
+                    useOpaqueSurface = !(isPausedExisting && !item.requestReEnable),
+                    tier = YawmiOpaqueCardTier.STANDARD,
+                  )
+                  .testTag("task_reminder_draft_item_$index"),
             ) {
-              Row(
+              Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
               ) {
-                Text(
-                  text = formatDraftReminderLabel(item),
-                  style = MaterialTheme.typography.bodyMedium,
-                  fontWeight = FontWeight.Medium,
-                  color = MaterialTheme.colorScheme.onSurface,
-                  modifier = Modifier.weight(1f),
-                )
-                IconButton(
-                  onClick = { onRemoveReminder(item.localKey) },
-                  modifier =
-                    Modifier.minimumInteractiveComponentSize()
-                      .testTag("task_reminder_remove_$index"),
+                Row(
+                  modifier = Modifier.fillMaxWidth(),
+                  verticalAlignment = Alignment.CenterVertically,
                 ) {
-                  Icon(
-                    imageVector = Icons.Outlined.Close,
-                    contentDescription = stringResource(R.string.task_reminder_remove_desc),
-                    modifier = Modifier.size(16.dp),
+                  Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                  ) {
+                    Text(
+                      text = formatDraftReminderLabel(item),
+                      style = MaterialTheme.typography.bodyMedium,
+                      fontWeight = FontWeight.Medium,
+                      color =
+                        if (isPausedExisting && !item.requestReEnable) {
+                          MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                          MaterialTheme.colorScheme.onSurface
+                        },
+                    )
+                    if (isPausedExisting) {
+                      val badgeText =
+                        when {
+                          item.requestReEnable ->
+                            stringResource(R.string.task_reminder_reenable_pending_badge)
+                          item.scheduleState == ReminderScheduleState.CANCELLED ->
+                            stringResource(R.string.reminder_schedule_state_cancelled)
+                          else -> stringResource(R.string.reminder_schedule_state_paused)
+                        }
+                      val badgeBg =
+                        if (item.requestReEnable) {
+                          goldAccentColor.copy(alpha = 0.14f)
+                        } else {
+                          MaterialTheme.colorScheme.surfaceVariant
+                        }
+                      val badgeFg =
+                        if (item.requestReEnable) {
+                          goldAccentColor
+                        } else {
+                          MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                      Surface(
+                        color = badgeBg,
+                        shape = MaterialTheme.shapes.small,
+                        modifier =
+                          Modifier.semantics(mergeDescendants = true) {}
+                            .testTag("task_reminder_status_badge_$index"),
+                      ) {
+                        Text(
+                          text = badgeText,
+                          style = MaterialTheme.typography.labelSmall,
+                          fontWeight = FontWeight.Medium,
+                          color = badgeFg,
+                          modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                      }
+                    }
+                  }
+
+                  if (isPausedExisting) {
+                    TextButton(
+                      onClick = { onToggleReEnableReminder(item.localKey) },
+                      enabled = canToggleReEnable,
+                      colors = ButtonDefaults.textButtonColors(contentColor = goldAccentColor),
+                      modifier =
+                        Modifier.minimumInteractiveComponentSize()
+                          .testTag("task_reminder_reenable_$index"),
+                    ) {
+                      Text(
+                        text =
+                          stringResource(
+                            if (item.requestReEnable) R.string.task_reminder_undo_reenable_action
+                            else R.string.task_reminder_reenable_action
+                          )
+                      )
+                    }
+                  }
+
+                  IconButton(
+                    onClick = { onRemoveReminder(item.localKey) },
+                    enabled = isTaskActive,
+                    modifier =
+                      Modifier.minimumInteractiveComponentSize()
+                        .testTag("task_reminder_remove_$index"),
+                  ) {
+                    Icon(
+                      imageVector = Icons.Outlined.Close,
+                      contentDescription = stringResource(R.string.task_reminder_remove_desc),
+                      modifier = Modifier.size(16.dp),
+                    )
+                  }
+                }
+
+                if (isPausedExisting && !item.requestReEnable && isTaskActive && !meetsScheduleReqs) {
+                  Text(
+                    text =
+                      stringResource(
+                        if (isRelativeNeedingStartTime) {
+                          R.string.task_reminder_paused_restore_schedule_hint
+                        } else {
+                          R.string.task_reminder_paused_restore_date_hint
+                        }
+                      ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("task_reminder_paused_hint_$index"),
                   )
                 }
               }

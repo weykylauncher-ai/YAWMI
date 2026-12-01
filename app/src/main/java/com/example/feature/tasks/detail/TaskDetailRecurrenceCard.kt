@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,15 +25,12 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -75,7 +73,16 @@ import com.example.domain.task.TaskReminderRules
 import com.example.domain.task.TaskRules
 import com.example.feature.tasks.components.TaskScheduleFormatters
 import com.example.feature.tasks.components.toLocalizedMessage
+import com.example.ui.components.YawmiMetallicAlertDialog
+import com.example.ui.components.YawmiMetallicDatePickerDialog
+import com.example.ui.components.YawmiMetallicDialogConfirmButton
+import com.example.ui.components.YawmiMetallicFilterChip
+import com.example.ui.components.YawmiMetallicOutlinedButton
+import com.example.ui.components.YawmiOpaqueCardTier
+import com.example.ui.components.yawmiMetallicDatePickerColors
+import com.example.ui.components.yawmiOpaqueMetallicCardSurface
 import com.example.ui.theme.JetBrainsMonoFontFamily
+import com.example.ui.theme.LocalYawmiMetallicPalette
 import com.example.ui.theme.LocalYawmiSemanticColors
 import java.time.DayOfWeek
 import java.time.format.DateTimeFormatter
@@ -121,34 +128,34 @@ fun TaskDetailRecurrenceCard(
   }
 
   if (showDeleteDialog) {
-    AlertDialog(
+    YawmiMetallicAlertDialog(
       onDismissRequest = { showDeleteDialog = false },
+      icon = {
+        Icon(
+          imageVector = Icons.Outlined.Delete,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.error,
+          modifier = Modifier.size(18.dp),
+        )
+      },
       title = { Text(stringResource(R.string.task_detail_recurrence_delete_dialog_title)) },
       text = { Text(stringResource(R.string.task_detail_recurrence_delete_dialog_message)) },
       confirmButton = {
-        Button(
+        YawmiMetallicDialogConfirmButton(
           onClick = {
             showDeleteDialog = false
             onRemoveRecurrence()
           },
-          colors =
-            ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.error,
-              contentColor = MaterialTheme.colorScheme.onError,
-            ),
-          modifier =
-            Modifier.minimumInteractiveComponentSize()
-              .testTag("task_detail_recurrence_delete_confirm_btn"),
+          isDestructive = true,
+          modifier = Modifier.testTag("task_detail_recurrence_delete_confirm_btn"),
         ) {
           Text(stringResource(R.string.action_delete))
         }
       },
       dismissButton = {
-        TextButton(
+        YawmiMetallicOutlinedButton(
           onClick = { showDeleteDialog = false },
-          modifier =
-            Modifier.minimumInteractiveComponentSize()
-              .testTag("task_detail_recurrence_delete_cancel_btn"),
+          modifier = Modifier.testTag("task_detail_recurrence_delete_cancel_btn"),
         ) {
           Text(stringResource(R.string.action_cancel))
         }
@@ -485,49 +492,52 @@ private fun TaskRecurrenceEditorDialog(
             localClock = localClock,
           )
       )
-    DatePickerDialog(
+    YawmiMetallicDatePickerDialog(
       onDismissRequest = { showEndDatePicker = false },
       confirmButton = {
-        ProvideYawmiLocale(language = language) {
-          TextButton(
-            onClick = {
-              datePickerState.selectedDateMillis?.let { millis ->
-                endDate =
-                  DatePickerLocalDateMapper.pickerMillisToLocalDate(millis)
-                    .format(DateTimeFormatter.ISO_LOCAL_DATE)
-                validationError = null
-              }
-              showEndDatePicker = false
-            },
-            modifier =
-              Modifier.minimumInteractiveComponentSize()
-                .testTag("task_detail_recurrence_end_date_confirm_btn"),
-          ) {
-            Text(stringResource(R.string.action_confirm))
-          }
+        YawmiMetallicDialogConfirmButton(
+          onClick = {
+            datePickerState.selectedDateMillis?.let { millis ->
+              endDate =
+                DatePickerLocalDateMapper.pickerMillisToLocalDate(millis)
+                  .format(DateTimeFormatter.ISO_LOCAL_DATE)
+              validationError = null
+            }
+            showEndDatePicker = false
+          },
+          modifier = Modifier.testTag("task_detail_recurrence_end_date_confirm_btn"),
+        ) {
+          Text(stringResource(R.string.action_confirm))
         }
       },
       dismissButton = {
-        ProvideYawmiLocale(language = language) {
-          TextButton(
-            onClick = { showEndDatePicker = false },
-            modifier =
-              Modifier.minimumInteractiveComponentSize()
-                .testTag("task_detail_recurrence_end_date_cancel_btn"),
-          ) {
-            Text(stringResource(R.string.action_cancel))
-          }
+        YawmiMetallicOutlinedButton(
+          onClick = { showEndDatePicker = false },
+          modifier = Modifier.testTag("task_detail_recurrence_end_date_cancel_btn"),
+        ) {
+          Text(stringResource(R.string.action_cancel))
         }
       },
     ) {
-      ProvideYawmiLocale(language = language) {
-        DatePicker(state = datePickerState)
-      }
+      DatePicker(
+        state = datePickerState,
+        colors = yawmiMetallicDatePickerColors(),
+      )
     }
   }
 
-  AlertDialog(
+  val palette = LocalYawmiMetallicPalette.current
+  val layoutDirection = LocalLayoutDirection.current
+
+  YawmiMetallicAlertDialog(
     onDismissRequest = onDismiss,
+    icon = {
+      Icon(
+        imageVector = Icons.Outlined.Repeat,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
+    },
     title = {
       Text(
         text =
@@ -540,7 +550,7 @@ private fun TaskRecurrenceEditorDialog(
     text = {
       Column(
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
         Text(
           text = stringResource(R.string.task_detail_recurrence_frequency_group),
@@ -550,20 +560,19 @@ private fun TaskRecurrenceEditorDialog(
 
         FlowRow(
           modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalArrangement = Arrangement.spacedBy(6.dp),
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+          verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
           RecurrenceFrequency.entries.forEach { freq ->
-            FilterChip(
+            YawmiMetallicFilterChip(
               selected = frequency == freq,
-              onClick = {
+              onSelectedChange = {
                 frequency = freq
                 validationError = null
               },
+              contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
               label = { Text(recurrenceFrequencyLabel(freq)) },
-              modifier =
-                Modifier.minimumInteractiveComponentSize()
-                  .testTag("task_detail_recurrence_freq_${freq.name.lowercase()}"),
+              modifier = Modifier.testTag("task_detail_recurrence_freq_${freq.name.lowercase()}"),
             )
           }
         }
@@ -649,16 +658,16 @@ private fun TaskRecurrenceEditorDialog(
             DayOfWeek.entries.forEach { day ->
               val bit = TaskRecurrenceRules.dayBit(day)
               val selected = (daysOfWeekMask and bit) != 0
-              FilterChip(
+              YawmiMetallicFilterChip(
                 selected = selected,
-                onClick = {
+                onSelectedChange = {
                   daysOfWeekMask = daysOfWeekMask xor bit
                   validationError = null
                 },
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                 label = { Text(day.getDisplayName(TextStyle.SHORT, dayLocale)) },
                 modifier =
-                  Modifier.minimumInteractiveComponentSize()
-                    .testTag("task_detail_recurrence_day_${day.name.lowercase()}"),
+                  Modifier.testTag("task_detail_recurrence_day_${day.name.lowercase()}"),
               )
             }
           }
@@ -678,12 +687,20 @@ private fun TaskRecurrenceEditorDialog(
 
         val parsedEndDate = TaskRules.parseStrictIsoDate(endDate)
         Surface(
-          shape = MaterialTheme.shapes.small,
-          color = MaterialTheme.colorScheme.surfaceContainer,
-          border = BorderStroke(1.dp, semantic.borderSubtle),
+          shape = MaterialTheme.shapes.medium,
+          color = Color.Transparent,
+          border = null,
           modifier =
             Modifier.fillMaxWidth()
               .minimumInteractiveComponentSize()
+              .yawmiOpaqueMetallicCardSurface(
+                cornerRadius = 12.dp,
+                isDark = palette.isDark,
+                layoutDirection = layoutDirection,
+                tier = YawmiOpaqueCardTier.STANDARD,
+                showWave = false,
+                showGlint = false,
+              )
               .clickable { showEndDatePicker = true }
               .testTag("task_detail_recurrence_end_date_btn"),
         ) {
@@ -744,7 +761,7 @@ private fun TaskRecurrenceEditorDialog(
       }
     },
     confirmButton = {
-      Button(
+      YawmiMetallicDialogConfirmButton(
         onClick = {
           val rawInput =
             TaskRecurrenceInput(
@@ -768,17 +785,15 @@ private fun TaskRecurrenceEditorDialog(
             }
           }
         },
-        modifier =
-          Modifier.minimumInteractiveComponentSize().testTag("task_detail_recurrence_save_btn"),
+        modifier = Modifier.testTag("task_detail_recurrence_save_btn"),
       ) {
         Text(stringResource(R.string.action_save))
       }
     },
     dismissButton = {
-      TextButton(
+      YawmiMetallicOutlinedButton(
         onClick = onDismiss,
-        modifier =
-          Modifier.minimumInteractiveComponentSize().testTag("task_detail_recurrence_cancel_btn"),
+        modifier = Modifier.testTag("task_detail_recurrence_cancel_btn"),
       ) {
         Text(stringResource(R.string.action_cancel))
       }

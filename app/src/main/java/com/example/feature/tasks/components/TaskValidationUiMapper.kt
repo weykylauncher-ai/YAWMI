@@ -25,7 +25,12 @@ fun TaskValidationError.toLocalizedMessage(context: Context): String =
       context.getString(R.string.task_error_next_day_requires_end_before_start)
     is TaskValidationError.CategoryNotFound -> context.getString(R.string.task_error_category_not_found)
     is TaskValidationError.TaskNotFound -> context.getString(R.string.task_error_not_found)
-    is TaskValidationError.InvalidStatusTransition -> context.getString(R.string.task_error_invalid_transition)
+    is TaskValidationError.InvalidStatusTransition ->
+      if (from == to && (from == TaskStatus.COMPLETED || from == TaskStatus.CANCELLED)) {
+        context.getString(R.string.task_error_terminal_locked)
+      } else {
+        context.getString(R.string.task_error_invalid_transition)
+      }
     is TaskValidationError.InvalidRecurrenceInterval -> context.getString(R.string.task_error_recurrence_interval)
     is TaskValidationError.InvalidRecurrenceEndDate -> context.getString(R.string.task_error_recurrence_end_date)
     TaskValidationError.RecurrenceEndDateBeforeScheduledDate ->

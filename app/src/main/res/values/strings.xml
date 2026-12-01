@@ -217,7 +217,7 @@
     <string name="task_error_next_day_requires_end_before_start">Under next-day extension, end time must be earlier than start time (under 24 hours).</string>
     <string name="task_reminder_error_task_not_found">Task could not be found.</string>
     <string name="task_reminder_error_reminder_not_found">Reminder could not be found.</string>
-    <string name="task_reminder_error_task_not_active">Reminders can only be modified for active tasks.</string>
+    <string name="task_reminder_error_task_not_active">Reminders cannot be modified or deleted while this task is completed or cancelled.</string>
     <string name="task_reminder_error_missing_date">Set a scheduled date before adding a reminder.</string>
     <string name="task_reminder_error_requires_start_time">Relative reminders require a start time on the task.</string>
     <string name="task_reminder_error_invalid_offset">Reminder offset must be 0 minutes or greater.</string>
@@ -292,7 +292,7 @@
     <string name="task_detail_section_reminders">Reminders</string>
     <string name="task_detail_reminders_add">Add reminder</string>
     <string name="task_detail_reminders_empty">No reminders set for this task.</string>
-    <string name="task_detail_reminders_terminal_hint">Reminders cannot be added, edited, enabled, or snoozed while this task is completed or cancelled.</string>
+    <string name="task_detail_reminders_terminal_hint">Reminders cannot be added, edited, enabled, snoozed, or deleted while this task is completed or cancelled.</string>
     <string name="task_detail_reminder_msg_added">Reminder added.</string>
     <string name="task_detail_reminder_msg_updated">Reminder updated.</string>
     <string name="task_detail_reminder_msg_enabled">Reminder enabled.</string>
@@ -370,4 +370,16 @@
     <string name="task_detail_recurrence_msg_updated">Recurrence rule updated.</string>
     <string name="task_detail_recurrence_msg_deleted">Recurrence rule removed.</string>
     <string name="task_detail_msg_completed_recurring">Task completed. Next occurrence scheduled for %1$s.</string>
+
+    <!-- Unit 4A.2D.3D Batch 1: Terminal Locks & Paused Reminder Visibility -->
+    <string name="task_error_terminal_locked">Recurrence and reminders cannot be modified while this task is completed or cancelled.</string>
+    <string name="task_editor_recurrence_terminal_hint">Recurrence cannot be added, edited, or removed while this task is completed or cancelled.</string>
+    <string name="task_editor_reminders_terminal_hint">Reminders cannot be added, edited, re-enabled, or removed while this task is completed or cancelled.</string>
+    <string name="task_reminders_paused_only_summary">%1$s paused</string>
+    <string name="task_reminders_mixed_summary">%1$s active · %2$s paused</string>
+    <string name="task_reminder_reenable_action">Re-enable</string>
+    <string name="task_reminder_undo_reenable_action">Keep paused</string>
+    <string name="task_reminder_reenable_pending_badge">Will re-enable</string>
+    <string name="task_reminder_paused_restore_schedule_hint">Paused. Set a start date and start time to re-enable.</string>
+    <string name="task_reminder_paused_restore_date_hint">Paused. Set a start date to re-enable.</string>
 </resources>

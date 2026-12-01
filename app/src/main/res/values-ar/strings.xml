@@ -217,7 +217,7 @@
     <string name="task_error_next_day_requires_end_before_start">عند تفعيل الامتداد لليوم التالي، يجب أن يكون وقت النهاية أسبق من وقت البداية (أقل من 24 ساعة).</string>
     <string name="task_reminder_error_task_not_found">تعذّر العثور على المهمة.</string>
     <string name="task_reminder_error_reminder_not_found">تعذّر العثور على التذكير.</string>
-    <string name="task_reminder_error_task_not_active">لا يمكن تعديل التذكيرات إلا للمهام النشطة.</string>
+    <string name="task_reminder_error_task_not_active">لا يمكن تعديل التذكيرات أو حذفها أثناء اكتمال المهمة أو إلغائها.</string>
     <string name="task_reminder_error_missing_date">حدّد تاريخاً مجدولاً للمهمة قبل إضافة تذكير.</string>
     <string name="task_reminder_error_requires_start_time">التذكير النسبي يتطلب تحديد وقت بداية للمهمة.</string>
     <string name="task_reminder_error_invalid_offset">يجب أن يكون فارق التذكير صفراً أو أكثر.</string>
@@ -300,7 +300,7 @@
     <string name="task_detail_section_reminders">التذكيرات</string>
     <string name="task_detail_reminders_add">إضافة تذكير</string>
     <string name="task_detail_reminders_empty">لا توجد تذكيرات مضبوطة لهذه المهمة.</string>
-    <string name="task_detail_reminders_terminal_hint">لا يمكن إضافة التذكيرات أو تعديلها أو تفعيلها أو تأجيلها أثناء اكتمال المهمة أو إلغائها.</string>
+    <string name="task_detail_reminders_terminal_hint">لا يمكن إضافة التذكيرات أو تعديلها أو تفعيلها أو تأجيلها أو حذفها أثناء اكتمال المهمة أو إلغائها.</string>
     <string name="task_detail_reminder_msg_added">تمت إضافة التذكير.</string>
     <string name="task_detail_reminder_msg_updated">تم تحديث التذكير.</string>
     <string name="task_detail_reminder_msg_enabled">تم تفعيل التذكير.</string>
@@ -378,4 +378,16 @@
     <string name="task_detail_recurrence_msg_updated">تم تحديث قاعدة التكرار.</string>
     <string name="task_detail_recurrence_msg_deleted">تمت إزالة قاعدة التكرار.</string>
     <string name="task_detail_msg_completed_recurring">تم إكمال المهمة، وأُنشئ التكرار التالي بتاريخ %1$s.</string>
+
+    <!-- Unit 4A.2D.3D Batch 1: Terminal Locks & Paused Reminder Visibility -->
+    <string name="task_error_terminal_locked">لا يمكن تعديل التكرار أو التذكيرات أثناء اكتمال المهمة أو إلغائها.</string>
+    <string name="task_editor_recurrence_terminal_hint">لا يمكن إضافة قاعدة التكرار أو تعديلها أو إزالتها أثناء اكتمال المهمة أو إلغائها.</string>
+    <string name="task_editor_reminders_terminal_hint">لا يمكن إضافة التذكيرات أو تعديلها أو إعادة تفعيلها أو إزالتها أثناء اكتمال المهمة أو إلغائها.</string>
+    <string name="task_reminders_paused_only_summary">%1$s متوقف مؤقتاً</string>
+    <string name="task_reminders_mixed_summary">%1$s نشط · %2$s متوقف</string>
+    <string name="task_reminder_reenable_action">إعادة التفعيل</string>
+    <string name="task_reminder_undo_reenable_action">إبقاء متوقفاً</string>
+    <string name="task_reminder_reenable_pending_badge">سيُعاد تفعيله</string>
+    <string name="task_reminder_paused_restore_schedule_hint">متوقف مؤقتاً. حدّد تاريخ البداية ووقت البداية لإعادة التفعيل.</string>
+    <string name="task_reminder_paused_restore_date_hint">متوقف مؤقتاً. حدّد تاريخ البداية لإعادة التفعيل.</string>
 </resources>

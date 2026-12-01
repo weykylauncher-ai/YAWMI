@@ -976,20 +976,21 @@ class Unit4A2D3TaskDetailRemindersTest {
 
     waitUntilWithIdle {
       runBlocking {
-        db.reminderDao().getTaskReminderById(explicitRem.id)?.triggerTime == "14:00"
+        db.reminderDao().getTaskReminderById(explicitRem.id)?.triggerDate == "2026-11-26"
       }
     }
 
-    // Documented Schema v1 limitation verification:
+    // Documented Schema v1 behavior verification:
     // - Paused zero-offset reminder did NOT recalculate while paused
     val pausedDuringChange = runBlocking { db.reminderDao().getTaskReminderById(zeroRelativeRem.id)!! }
     assertEquals("2026-11-25", pausedDuringChange.triggerDate)
     assertEquals("10:00", pausedDuringChange.triggerTime)
 
-    // - Enabled offsetMinutes == 0 reminder recalculated to updated startTime ("14:00")
+    // - Enabled explicit reminder (offsetMinutes == 0, "08:15" != "10:00") moves to updated date ("2026-11-26")
+    //   while preserving its explicit user-chosen triggerTime ("08:15").
     val enabledZeroOffsetAfterChange = runBlocking { db.reminderDao().getTaskReminderById(explicitRem.id)!! }
     assertEquals("2026-11-26", enabledZeroOffsetAfterChange.triggerDate)
-    assertEquals("14:00", enabledZeroOffsetAfterChange.triggerTime)
+    assertEquals("08:15", enabledZeroOffsetAfterChange.triggerTime)
 
     // 4. Resume paused zero-offset reminder via UI toggle
     composeTestRule.onNodeWithTag(zeroToggleTag).performScrollTo().performClick()

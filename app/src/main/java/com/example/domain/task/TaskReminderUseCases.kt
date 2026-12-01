@@ -92,6 +92,10 @@ class TaskReminderUseCases(
       reminderSyncRepository.getTaskReminders(taskId).firstOrNull { it.id == reminderId }
         ?: return TaskReminderResult.Failure(TaskReminderError.ReminderNotFound(reminderId))
 
+    if (!TaskReminderRules.isTaskActive(task.status)) {
+      return TaskReminderResult.Failure(TaskReminderError.TaskNotActive(task.status))
+    }
+
     if (!enabled) {
       val paused =
         reminderSyncRepository.updateTaskReminderSchedule(
@@ -243,6 +247,22 @@ class TaskReminderUseCases(
   suspend fun getTaskReminders(taskId: String): List<TaskReminderEntity> =
     reminderSyncRepository.getTaskReminders(taskId)
 
-  suspend fun deleteReminder(reminderId: String): Boolean =
-    reminderSyncRepository.deleteTaskReminder(reminderId, localClock.currentEpochMs())
+  suspend fun deleteReminder(reminderId: String): TaskReminderResult<Boolean> {
+    val reminder =
+      reminderSyncRepository.getTaskReminderById(reminderId)
+        ?: return TaskReminderResult.Failure(TaskReminderError.ReminderNotFound(reminderId))
+    val task =
+      taskRepository.getById(reminder.taskId)
+        ?: return TaskReminderResult.Failure(TaskReminderError.TaskNotFound(reminder.taskId))
+    if (!TaskReminderRules.isTaskActive(task.status)) {
+      return TaskReminderResult.Failure(TaskReminderError.TaskNotActive(task.status))
+    }
+
+    val deleted = reminderSyncRepository.deleteTaskReminder(reminderId, localClock.currentEpochMs())
+    return if (deleted) {
+      TaskReminderResult.Success(true)
+    } else {
+      TaskReminderResult.Failure(TaskReminderError.ReminderNotFound(reminderId))
+    }
+  }
 }

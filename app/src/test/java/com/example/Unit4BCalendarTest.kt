@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -378,6 +380,74 @@ class Unit4BCalendarTest {
     composeTestRule.onNodeWithTag("calendar_month_grid").assertIsDisplayed()
     composeTestRule.onNodeWithTag("calendar_agenda_list").assertIsDisplayed()
     composeTestRule.onNodeWithText("Tablet agenda item").assertIsDisplayed()
+  }
+
+  @Test
+  fun calendarScreen_emptyCardCtaFabAndPriorityCards_matchMetallicSpec() {
+    val clock = ControllableCalendarClock()
+    val container = newInMemoryContainer()
+    val taskUseCases = TaskUseCases(container.taskRepository, container.categoryRepository, clock)
+    val categoryUseCases = CategoryUseCases(container.categoryRepository, clock)
+
+    val (highTask, mediumTask) =
+      runBlocking {
+        val tHigh =
+          (taskUseCases.createTask(
+            TaskInput(
+              title = "مهمة عالية الأهمية",
+              scheduledDate = "2026-11-26",
+              startTime = "09:00",
+              priority = TaskPriority.HIGH,
+            )
+          ) as TaskDomainResult.Success).value
+        val tMed =
+          (taskUseCases.createTask(
+            TaskInput(
+              title = "مهمة متوسطة",
+              scheduledDate = "2026-11-26",
+              startTime = "12:00",
+              priority = TaskPriority.MEDIUM,
+            )
+          ) as TaskDomainResult.Success).value
+        tHigh to tMed
+      }
+
+    composeTestRule.setContent {
+      ProvideYawmiLocale(language = AppLanguage.ARABIC) {
+        YawmiTheme(themeMode = AppThemeMode.DARK) {
+          CalendarScreen(
+            language = AppLanguage.ARABIC,
+            taskRepository = container.taskRepository,
+            taskUseCases = taskUseCases,
+            categoryUseCases = categoryUseCases,
+            localClock = clock,
+            onOpenTaskDetail = {},
+          )
+        }
+      }
+    }
+
+    // Selected date 2026-11-25 is empty -> verify 24k CTA button and 58dp circular FAB
+    waitUntilWithIdle {
+      composeTestRule.onAllNodesWithTag("calendar_empty_add_btn").fetchSemanticsNodes().isNotEmpty()
+    }
+    composeTestRule
+      .onNodeWithTag("calendar_empty_add_btn")
+      .assertIsDisplayed()
+      .assertHeightIsAtLeast(48.dp)
+    composeTestRule
+      .onNodeWithTag("calendar_add_fab")
+      .assertIsDisplayed()
+      .assertWidthIsAtLeast(58.dp)
+      .assertHeightIsAtLeast(58.dp)
+
+    // Switch to 2026-11-26 -> verify HIGH & MEDIUM priority metallic cards render cleanly
+    composeTestRule.onNodeWithTag("calendar_day_2026-11-26").performClick()
+    waitUntilWithIdle {
+      composeTestRule.onAllNodesWithTag("task_item_${highTask.id}").fetchSemanticsNodes().isNotEmpty()
+    }
+    composeTestRule.onNodeWithTag("task_item_${highTask.id}").assertIsDisplayed()
+    composeTestRule.onNodeWithTag("task_item_${mediumTask.id}").assertIsDisplayed()
   }
 
   private inline fun waitUntilCondition(

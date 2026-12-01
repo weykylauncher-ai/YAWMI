@@ -322,10 +322,12 @@ class TaskDetailViewModel(
     viewModelScope.launch {
       mutatingState.value = true
       try {
+        val previousTask = taskRepository.getById(taskId)
         val hadRecurrence = taskRepository.getTaskRecurrence(taskId) != null
         when (val result = taskUseCases.reopenTask(taskId)) {
           is TaskDomainResult.Success -> {
-            reopenedRecurringState.value = hadRecurrence
+            reopenedRecurringState.value =
+              previousTask?.status == TaskStatus.COMPLETED && hadRecurrence
             _events.tryEmit(TaskDetailUiEvent.ActionSucceeded(R.string.task_detail_msg_reopened))
           }
           is TaskDomainResult.Failure -> {
@@ -373,22 +375,6 @@ class TaskDetailViewModel(
     viewModelScope.launch {
       mutatingState.value = true
       try {
-        val existing = taskRepository.getById(taskId)
-        if (existing == null) {
-          _events.tryEmit(TaskDetailUiEvent.ActionFailed(TaskValidationError.TaskNotFound(taskId)))
-          return@launch
-        }
-        if (existing.status != TaskStatus.PENDING && existing.status != TaskStatus.IN_PROGRESS) {
-          _events.tryEmit(
-            TaskDetailUiEvent.ActionFailed(
-              TaskValidationError.InvalidStatusTransition(
-                from = existing.status,
-                to = existing.status,
-              )
-            )
-          )
-          return@launch
-        }
         val hadExisting = taskRepository.getTaskRecurrence(taskId) != null
         when (val result = taskUseCases.saveTaskRecurrence(taskId, input)) {
           is TaskDomainResult.Success -> {
@@ -414,28 +400,18 @@ class TaskDetailViewModel(
     viewModelScope.launch {
       mutatingState.value = true
       try {
-        val existing = taskRepository.getById(taskId)
-        if (existing == null) {
-          _events.tryEmit(TaskDetailUiEvent.ActionFailed(TaskValidationError.TaskNotFound(taskId)))
-          return@launch
-        }
-        if (existing.status != TaskStatus.PENDING && existing.status != TaskStatus.IN_PROGRESS) {
-          _events.tryEmit(
-            TaskDetailUiEvent.ActionFailed(
-              TaskValidationError.InvalidStatusTransition(
-                from = existing.status,
-                to = existing.status,
+        when (val result = taskUseCases.removeTaskRecurrence(taskId)) {
+          is TaskDomainResult.Success -> {
+            reopenedRecurringState.value = false
+            if (result.value) {
+              _events.tryEmit(
+                TaskDetailUiEvent.ActionSucceeded(R.string.task_detail_recurrence_msg_deleted)
               )
-            )
-          )
-          return@launch
-        }
-        val removed = taskUseCases.removeTaskRecurrence(taskId)
-        reopenedRecurringState.value = false
-        if (removed) {
-          _events.tryEmit(
-            TaskDetailUiEvent.ActionSucceeded(R.string.task_detail_recurrence_msg_deleted)
-          )
+            }
+          }
+          is TaskDomainResult.Failure -> {
+            _events.tryEmit(TaskDetailUiEvent.ActionFailed(result.errors.first()))
+          }
         }
       } finally {
         mutatingState.value = false
@@ -551,15 +527,15 @@ class TaskDetailViewModel(
     viewModelScope.launch {
       mutatingState.value = true
       try {
-        val deleted = useCases.deleteReminder(reminderId)
-        if (deleted) {
-          _events.tryEmit(
-            TaskDetailUiEvent.ActionSucceeded(R.string.task_detail_reminder_msg_deleted)
-          )
-        } else {
-          _events.tryEmit(
-            TaskDetailUiEvent.ReminderActionFailed(TaskReminderError.ReminderNotFound(reminderId))
-          )
+        when (val result = useCases.deleteReminder(reminderId)) {
+          is TaskReminderResult.Success -> {
+            _events.tryEmit(
+              TaskDetailUiEvent.ActionSucceeded(R.string.task_detail_reminder_msg_deleted)
+            )
+          }
+          is TaskReminderResult.Failure -> {
+            _events.tryEmit(TaskDetailUiEvent.ReminderActionFailed(result.error))
+          }
         }
       } finally {
         mutatingState.value = false

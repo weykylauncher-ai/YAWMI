@@ -3,6 +3,7 @@ package com.example.feature.tasks.components
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,17 +19,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,10 +49,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.R
@@ -71,10 +71,18 @@ import com.example.domain.task.TaskDomainResult
 import com.example.domain.task.TaskInput
 import com.example.domain.task.TaskRecurrenceInput
 import com.example.domain.task.TaskReminderResult
+import com.example.domain.task.TaskReminderRules
 import com.example.domain.task.TaskReminderUseCases
 import com.example.domain.task.TaskRules
 import com.example.domain.task.TaskUseCases
 import com.example.domain.task.TaskValidationError
+import com.example.ui.components.YawmiMetallicDatePickerDialog
+import com.example.ui.components.YawmiMetallicIconBadge
+import com.example.ui.components.YawmiMetallicSheetDragHandle
+import com.example.ui.components.yawmiMetallicDatePickerColors
+import com.example.ui.components.yawmiScreenBackground
+import com.example.ui.theme.GOLD_INK
+import com.example.ui.theme.LocalYawmiMetallicPalette
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.CoroutineScope
@@ -90,6 +98,7 @@ internal enum class TimePickerTarget {
 internal class TaskEditorFormState(
   private val taskUseCases: TaskUseCases,
   private val taskReminderUseCases: TaskReminderUseCases?,
+  private val localClock: LocalClock,
   private val scope: CoroutineScope,
   onSaved: (TaskEntity) -> Unit,
   onPartialSaveWarning: ((String) -> Unit)?,
@@ -117,6 +126,7 @@ internal class TaskEditorFormState(
   generalErrorState: MutableState<String?>,
   partialSaveWarningState: MutableState<String?>,
   isSavingState: MutableState<Boolean>,
+  extrasLoadedState: MutableState<Boolean>,
   showStartDatePickerState: MutableState<Boolean>,
   showRecurrenceEndDatePickerState: MutableState<Boolean>,
   activeTimePickerTargetState: MutableState<TimePickerTarget?>,
@@ -127,6 +137,9 @@ internal class TaskEditorFormState(
   var persistedTask by persistedTaskState
   val isEditMode: Boolean
     get() = persistedTask != null
+
+  val isTaskActive: Boolean
+    get() = persistedTask?.let { TaskReminderRules.isTaskActive(it.status) } ?: true
 
   var title by titleState
   var description by descriptionState
@@ -153,12 +166,14 @@ internal class TaskEditorFormState(
   var generalError by generalErrorState
   var partialSaveWarning by partialSaveWarningState
   var isSaving by isSavingState
+  var extrasLoaded by extrasLoadedState
 
   var showStartDatePicker by showStartDatePickerState
   var showRecurrenceEndDatePicker by showRecurrenceEndDatePickerState
   var activeTimePickerTarget by activeTimePickerTargetState
 
   suspend fun loadExistingExtras(taskId: String) {
+    extrasLoaded = false
     val loadedRecurrence = taskUseCases.getTaskRecurrence(taskId)
     initialRecurrence = loadedRecurrence
     if (loadedRecurrence != null) {
@@ -181,9 +196,15 @@ internal class TaskEditorFormState(
             existingId = rem.id,
             offsetMinutes = if (rem.offsetMinutes > 0) rem.offsetMinutes else null,
             explicitTime = if (rem.offsetMinutes == 0) rem.triggerTime else null,
+            isEnabled = rem.isEnabled,
+            scheduleState = rem.scheduleState,
+            triggerDate = rem.triggerDate,
+            triggerTime = rem.triggerTime,
+            requestReEnable = false,
           )
         }
     }
+    extrasLoaded = true
   }
 
   fun updateTitle(value: String) {
@@ -202,6 +223,7 @@ internal class TaskEditorFormState(
     generalError = null
     if (newDate.isBlank()) {
       spansNextDay = false
+      reminderDrafts = reminderDrafts.map { it.copy(requestReEnable = false) }
     }
   }
 
@@ -216,6 +238,10 @@ internal class TaskEditorFormState(
   }
 
   fun confirmRecurrenceEndDateMillis(selectedDateMillis: Long?) {
+    if (!isTaskActive || !extrasLoaded) {
+      showRecurrenceEndDatePicker = false
+      return
+    }
     selectedDateMillis?.let { millis ->
       val picked =
         DatePickerLocalDateMapper.pickerMillisToLocalDate(millis)
@@ -234,6 +260,7 @@ internal class TaskEditorFormState(
   }
 
   fun openRecurrenceEndDatePicker() {
+    if (!isTaskActive || !extrasLoaded) return
     showRecurrenceEndDatePicker = true
   }
 
@@ -250,6 +277,7 @@ internal class TaskEditorFormState(
   }
 
   fun openCustomReminderTimePicker() {
+    if (!isTaskActive || !extrasLoaded) return
     activeTimePickerTarget = TimePickerTarget.CUSTOM_REMINDER
   }
 
@@ -272,13 +300,15 @@ internal class TaskEditorFormState(
         generalError = null
       }
       TimePickerTarget.CUSTOM_REMINDER -> {
-        nextDraftCounter += 1
-        reminderDrafts =
-          reminderDrafts +
-            DraftReminderItem(
-              localKey = "draft_explicit_$nextDraftCounter",
-              explicitTime = formatted,
-            )
+        if (isTaskActive && extrasLoaded) {
+          nextDraftCounter += 1
+          reminderDrafts =
+            reminderDrafts +
+              DraftReminderItem(
+                localKey = "draft_explicit_$nextDraftCounter",
+                explicitTime = formatted,
+              )
+        }
       }
     }
     activeTimePickerTarget = null
@@ -289,6 +319,15 @@ internal class TaskEditorFormState(
     startTimeError = null
     endTimeError = null
     spansNextDay = false
+    reminderDrafts =
+      reminderDrafts.map { item ->
+        val needsStartTime = item.explicitTime == null && (item.offsetMinutes ?: 0) > 0
+        if (needsStartTime && item.requestReEnable) {
+          item.copy(requestReEnable = false)
+        } else {
+          item
+        }
+      }
   }
 
   fun clearEndTime() {
@@ -299,6 +338,9 @@ internal class TaskEditorFormState(
 
   fun updateSpansNextDay(checked: Boolean) {
     spansNextDay = checked
+    if (checked && scheduledDate.isBlank()) {
+      scheduledDate = localClock.currentDate().format(DateTimeFormatter.ISO_LOCAL_DATE)
+    }
     endTimeError = null
     dateError = null
     generalError = null
@@ -317,6 +359,7 @@ internal class TaskEditorFormState(
   }
 
   fun updateRecurrenceDraft(draft: DraftRecurrenceState) {
+    if (!isTaskActive || !extrasLoaded) return
     recurrenceDraft = draft
     partialSaveWarning = null
   }
@@ -326,23 +369,67 @@ internal class TaskEditorFormState(
   }
 
   fun addRelativeOffset(offset: Int) {
-    val existingPreset =
-      reminderDrafts.firstOrNull { it.offsetMinutes == offset && it.explicitTime == null }
+    if (!isTaskActive || !extrasLoaded) return
+    val existingActiveOrPending =
+      reminderDrafts.firstOrNull {
+        it.offsetMinutes == offset &&
+          it.explicitTime == null &&
+          (it.isEnabled || it.requestReEnable)
+      }
+    if (existingActiveOrPending != null) {
+      reminderDrafts =
+        if (!existingActiveOrPending.isEnabled) {
+          reminderDrafts.map { item ->
+            if (item.localKey == existingActiveOrPending.localKey) {
+              item.copy(requestReEnable = false)
+            } else {
+              item
+            }
+          }
+        } else {
+          reminderDrafts.filterNot { it.localKey == existingActiveOrPending.localKey }
+        }
+    } else {
+      val existingPaused =
+        reminderDrafts.firstOrNull {
+          it.offsetMinutes == offset &&
+            it.explicitTime == null &&
+            !it.isEnabled &&
+            !it.requestReEnable
+        }
+      reminderDrafts =
+        if (existingPaused != null) {
+          reminderDrafts.map { item ->
+            if (item.localKey == existingPaused.localKey) item.copy(requestReEnable = true)
+            else item
+          }
+        } else {
+          nextDraftCounter += 1
+          reminderDrafts +
+            DraftReminderItem(
+              localKey = "draft_rel_${offset}_$nextDraftCounter",
+              offsetMinutes = offset,
+            )
+        }
+    }
+    partialSaveWarning = null
+  }
+
+  fun toggleReminderReEnable(key: String) {
+    if (!isTaskActive || !extrasLoaded) return
     reminderDrafts =
-      if (existingPreset != null) {
-        reminderDrafts.filterNot { it.localKey == existingPreset.localKey }
-      } else {
-        nextDraftCounter += 1
-        reminderDrafts +
-          DraftReminderItem(
-            localKey = "draft_rel_${offset}_$nextDraftCounter",
-            offsetMinutes = offset,
-          )
+      reminderDrafts.map { item ->
+        if (item.localKey == key && item.existingId != null && !item.isEnabled) {
+          item.copy(requestReEnable = !item.requestReEnable)
+        } else {
+          item
+        }
       }
     partialSaveWarning = null
   }
 
   fun removeReminder(key: String) {
+    if (!isTaskActive || !extrasLoaded) return
     reminderDrafts = reminderDrafts.filterNot { it.localKey == key }
     partialSaveWarning = null
   }
@@ -352,6 +439,7 @@ internal class TaskEditorFormState(
   }
 
   fun handleSave(localizedContext: Context) {
+    if (isSaving || !extrasLoaded) return
     titleError = null
     dateError = null
     startTimeError = null
@@ -412,83 +500,153 @@ internal class TaskEditorFormState(
             persistedTask = savedTask
             val warnings = mutableListOf<String>()
 
-            if (recurrenceDraft.enabled) {
-              val recResult =
-                taskUseCases.saveTaskRecurrence(
-                  taskId = savedTask.id,
-                  input =
-                    TaskRecurrenceInput(
-                      frequency = recurrenceDraft.frequency,
-                      interval = recurrenceDraft.interval,
-                      daysOfWeekMask = recurrenceDraft.daysOfWeekMask,
-                      endDate = recurrenceDraft.endDate.takeIf { it.isNotBlank() },
-                    ),
-                )
-              when (recResult) {
-                is TaskDomainResult.Success -> initialRecurrence = recResult.value
-                is TaskDomainResult.Failure -> {
-                  val errMsg = recResult.errors.first().toLocalizedMessage(localizedContext)
-                  warnings += localizedContext.getString(R.string.task_partial_save_recurrence, errMsg)
+            if (TaskReminderRules.isTaskActive(savedTask.status)) {
+              if (recurrenceDraft.enabled) {
+                val recResult =
+                  taskUseCases.saveTaskRecurrence(
+                    taskId = savedTask.id,
+                    input =
+                      TaskRecurrenceInput(
+                        frequency = recurrenceDraft.frequency,
+                        interval = recurrenceDraft.interval,
+                        daysOfWeekMask = recurrenceDraft.daysOfWeekMask,
+                        endDate = recurrenceDraft.endDate.takeIf { it.isNotBlank() },
+                      ),
+                  )
+                when (recResult) {
+                  is TaskDomainResult.Success -> initialRecurrence = recResult.value
+                  is TaskDomainResult.Failure -> {
+                    val errMsg = recResult.errors.first().toLocalizedMessage(localizedContext)
+                    warnings +=
+                      localizedContext.getString(R.string.task_partial_save_recurrence, errMsg)
+                  }
                 }
-              }
-            } else if (initialRecurrence != null) {
-              taskUseCases.removeTaskRecurrence(savedTask.id)
-              initialRecurrence = null
-            }
-
-            if (taskReminderUseCases != null) {
-              val removedExisting =
-                initialReminders.filter { old ->
-                  reminderDrafts.none { it.existingId == old.id }
-                }
-              removedExisting.forEach { old ->
-                taskReminderUseCases.deleteReminder(old.id)
-              }
-
-              val updatedDrafts = reminderDrafts.toMutableList()
-              var failedRemindersCount = 0
-              var firstReminderFailureMsg: String? = null
-
-              updatedDrafts.forEachIndexed { index, draft ->
-                if (draft.existingId == null) {
-                  val remResult =
-                    if (draft.explicitTime != null) {
-                      taskReminderUseCases.createExplicitReminder(
-                        taskId = savedTask.id,
-                        triggerTime = draft.explicitTime,
-                        triggerDate = savedTask.scheduledDate,
-                      )
-                    } else {
-                      taskReminderUseCases.createRelativeReminder(
-                        taskId = savedTask.id,
-                        offsetMinutes = draft.offsetMinutes ?: 0,
-                      )
-                    }
-                  when (remResult) {
-                    is TaskReminderResult.Success -> {
-                      updatedDrafts[index] = draft.copy(existingId = remResult.value.id)
-                    }
-                    is TaskReminderResult.Failure -> {
-                      failedRemindersCount += 1
-                      if (firstReminderFailureMsg == null) {
-                        firstReminderFailureMsg =
-                          remResult.error.toLocalizedMessage(localizedContext)
-                      }
-                    }
+              } else if (initialRecurrence != null) {
+                when (val remRecResult = taskUseCases.removeTaskRecurrence(savedTask.id)) {
+                  is TaskDomainResult.Success -> initialRecurrence = null
+                  is TaskDomainResult.Failure -> {
+                    val errMsg = remRecResult.errors.first().toLocalizedMessage(localizedContext)
+                    warnings +=
+                      localizedContext.getString(R.string.task_partial_save_recurrence, errMsg)
                   }
                 }
               }
 
-              reminderDrafts = updatedDrafts
-              initialReminders = taskReminderUseCases.getTaskReminders(savedTask.id)
+              if (taskReminderUseCases != null) {
+                val updatedDrafts = reminderDrafts.toMutableList()
+                var failedRemindersCount = 0
+                var firstReminderFailureMsg: String? = null
 
-              if (failedRemindersCount > 0 && firstReminderFailureMsg != null) {
-                warnings +=
-                  localizedContext.getString(
-                    R.string.task_partial_save_reminders,
-                    failedRemindersCount.toString(),
-                    firstReminderFailureMsg!!,
-                  )
+                val removedExisting =
+                  initialReminders.filter { old ->
+                    reminderDrafts.none { it.existingId == old.id }
+                  }
+                removedExisting.forEach { old ->
+                  when (val delResult = taskReminderUseCases.deleteReminder(old.id)) {
+                    is TaskReminderResult.Success -> Unit
+                    is TaskReminderResult.Failure -> {
+                      failedRemindersCount += 1
+                      if (firstReminderFailureMsg == null) {
+                        firstReminderFailureMsg =
+                          delResult.error.toLocalizedMessage(localizedContext)
+                      }
+                    }
+                  }
+                }
+
+                updatedDrafts.forEachIndexed { index, draft ->
+                  if (draft.existingId == null) {
+                    val remResult =
+                      if (draft.explicitTime != null) {
+                        taskReminderUseCases.createExplicitReminder(
+                          taskId = savedTask.id,
+                          triggerTime = draft.explicitTime,
+                          triggerDate = savedTask.scheduledDate,
+                        )
+                      } else {
+                        taskReminderUseCases.createRelativeReminder(
+                          taskId = savedTask.id,
+                          offsetMinutes = draft.offsetMinutes ?: 0,
+                        )
+                      }
+                    when (remResult) {
+                      is TaskReminderResult.Success -> {
+                        val created = remResult.value
+                        updatedDrafts[index] =
+                          draft.copy(
+                            existingId = created.id,
+                            isEnabled = created.isEnabled,
+                            scheduleState = created.scheduleState,
+                            triggerDate = created.triggerDate,
+                            triggerTime = created.triggerTime,
+                            requestReEnable = false,
+                          )
+                      }
+                      is TaskReminderResult.Failure -> {
+                        failedRemindersCount += 1
+                        if (firstReminderFailureMsg == null) {
+                          firstReminderFailureMsg =
+                            remResult.error.toLocalizedMessage(localizedContext)
+                        }
+                      }
+                    }
+                  } else if (!draft.isEnabled && draft.requestReEnable) {
+                    val enableResult =
+                      taskReminderUseCases.setReminderEnabled(
+                        taskId = savedTask.id,
+                        reminderId = draft.existingId,
+                        enabled = true,
+                      )
+                    when (enableResult) {
+                      is TaskReminderResult.Success -> {
+                        val enabledRem = enableResult.value
+                        updatedDrafts[index] =
+                          draft.copy(
+                            isEnabled = enabledRem.isEnabled,
+                            scheduleState = enabledRem.scheduleState,
+                            triggerDate = enabledRem.triggerDate,
+                            triggerTime = enabledRem.triggerTime,
+                            requestReEnable = false,
+                          )
+                      }
+                      is TaskReminderResult.Failure -> {
+                        failedRemindersCount += 1
+                        if (firstReminderFailureMsg == null) {
+                          firstReminderFailureMsg =
+                            enableResult.error.toLocalizedMessage(localizedContext)
+                        }
+                      }
+                    }
+                  }
+                }
+
+                val reloadedReminders = taskReminderUseCases.getTaskReminders(savedTask.id)
+                val reloadedById = reloadedReminders.associateBy { it.id }
+                initialReminders = reloadedReminders
+                reminderDrafts =
+                  updatedDrafts.map { draft ->
+                    val latest = draft.existingId?.let { reloadedById[it] }
+                    if (latest != null) {
+                      draft.copy(
+                        isEnabled = latest.isEnabled,
+                        scheduleState = latest.scheduleState,
+                        triggerDate = latest.triggerDate,
+                        triggerTime = latest.triggerTime,
+                      )
+                    } else {
+                      draft
+                    }
+                  }
+
+                val firstErr = firstReminderFailureMsg
+                if (failedRemindersCount > 0 && firstErr != null) {
+                  warnings +=
+                    localizedContext.getString(
+                      R.string.task_partial_save_reminders,
+                      failedRemindersCount.toString(),
+                      firstErr,
+                    )
+                }
               }
             }
 
@@ -514,6 +672,7 @@ internal fun rememberTaskEditorFormState(
   initialScheduledDate: String?,
   taskUseCases: TaskUseCases,
   taskReminderUseCases: TaskReminderUseCases?,
+  localClock: LocalClock,
   onSaved: (TaskEntity) -> Unit,
   onPartialSaveWarning: ((String) -> Unit)?,
 ): TaskEditorFormState {
@@ -557,15 +716,17 @@ internal fun rememberTaskEditorFormState(
   val generalErrorState = remember(taskKey) { mutableStateOf<String?>(null) }
   val partialSaveWarningState = remember(taskKey) { mutableStateOf<String?>(null) }
   val isSavingState = remember(taskKey) { mutableStateOf(false) }
+  val extrasLoadedState = remember(taskKey) { mutableStateOf(existingTask == null) }
 
   val showStartDatePickerState = remember(taskKey) { mutableStateOf(false) }
   val showRecurrenceEndDatePickerState = remember(taskKey) { mutableStateOf(false) }
   val activeTimePickerTargetState = remember(taskKey) { mutableStateOf<TimePickerTarget?>(null) }
 
-  return remember(taskKey, initialScheduledDate, taskUseCases, taskReminderUseCases, scope) {
+  return remember(taskKey, initialScheduledDate, taskUseCases, taskReminderUseCases, localClock, scope) {
     TaskEditorFormState(
       taskUseCases = taskUseCases,
       taskReminderUseCases = taskReminderUseCases,
+      localClock = localClock,
       scope = scope,
       onSaved = onSaved,
       onPartialSaveWarning = onPartialSaveWarning,
@@ -593,6 +754,7 @@ internal fun rememberTaskEditorFormState(
       generalErrorState = generalErrorState,
       partialSaveWarningState = partialSaveWarningState,
       isSavingState = isSavingState,
+      extrasLoadedState = extrasLoadedState,
       showStartDatePickerState = showStartDatePickerState,
       showRecurrenceEndDatePickerState = showRecurrenceEndDatePickerState,
       activeTimePickerTargetState = activeTimePickerTargetState,
@@ -628,6 +790,7 @@ fun TaskEditorSheet(
       initialScheduledDate = initialScheduledDate,
       taskUseCases = taskUseCases,
       taskReminderUseCases = taskReminderUseCases,
+      localClock = localClock,
       onSaved = onSaved,
       onPartialSaveWarning = onPartialSaveWarning,
     )
@@ -646,28 +809,25 @@ fun TaskEditorSheet(
             localClock = localClock,
           )
       )
-    DatePickerDialog(
+    YawmiMetallicDatePickerDialog(
       onDismissRequest = formState::dismissStartDatePicker,
       confirmButton = {
-        ProvideYawmiLocale(language = currentLanguage) {
-          TextButton(
-            onClick = { formState.confirmStartDateMillis(datePickerState.selectedDateMillis) }
-          ) {
-            Text(stringResource(R.string.action_confirm))
-          }
+        TaskEditorGoldButton(
+          onClick = { formState.confirmStartDateMillis(datePickerState.selectedDateMillis) }
+        ) {
+          Text(stringResource(R.string.action_confirm))
         }
       },
       dismissButton = {
-        ProvideYawmiLocale(language = currentLanguage) {
-          TextButton(onClick = formState::dismissStartDatePicker) {
-            Text(stringResource(R.string.action_cancel))
-          }
+        TaskEditorGoldFramedButton(onClick = formState::dismissStartDatePicker) {
+          Text(stringResource(R.string.action_cancel))
         }
       },
     ) {
-      ProvideYawmiLocale(language = currentLanguage) {
-        DatePicker(state = datePickerState)
-      }
+      DatePicker(
+        state = datePickerState,
+        colors = yawmiMetallicDatePickerColors(),
+      )
     }
   }
 
@@ -680,30 +840,27 @@ fun TaskEditorSheet(
             localClock = localClock,
           )
       )
-    DatePickerDialog(
+    YawmiMetallicDatePickerDialog(
       onDismissRequest = formState::dismissRecurrenceEndDatePicker,
       confirmButton = {
-        ProvideYawmiLocale(language = currentLanguage) {
-          TextButton(
-            onClick = {
-              formState.confirmRecurrenceEndDateMillis(datePickerState.selectedDateMillis)
-            }
-          ) {
-            Text(stringResource(R.string.action_confirm))
+        TaskEditorGoldButton(
+          onClick = {
+            formState.confirmRecurrenceEndDateMillis(datePickerState.selectedDateMillis)
           }
+        ) {
+          Text(stringResource(R.string.action_confirm))
         }
       },
       dismissButton = {
-        ProvideYawmiLocale(language = currentLanguage) {
-          TextButton(onClick = formState::dismissRecurrenceEndDatePicker) {
-            Text(stringResource(R.string.action_cancel))
-          }
+        TaskEditorGoldFramedButton(onClick = formState::dismissRecurrenceEndDatePicker) {
+          Text(stringResource(R.string.action_cancel))
         }
       },
     ) {
-      ProvideYawmiLocale(language = currentLanguage) {
-        DatePicker(state = datePickerState)
-      }
+      DatePicker(
+        state = datePickerState,
+        colors = yawmiMetallicDatePickerColors(),
+      )
     }
   }
 
@@ -737,61 +894,75 @@ fun TaskEditorSheet(
     )
   }
 
+  val palette = LocalYawmiMetallicPalette.current
+  val sheetBackgroundColor =
+    if (palette.isDark) Color(0xFF0D0B08) else MaterialTheme.colorScheme.background
+
   ModalBottomSheet(
     onDismissRequest = onDismiss,
     sheetState = sheetState,
-    containerColor = MaterialTheme.colorScheme.surface,
+    containerColor = sheetBackgroundColor,
+    contentColor = MaterialTheme.colorScheme.onBackground,
+    dragHandle = null,
     modifier = modifier.testTag("task_editor_sheet"),
   ) {
     ProvideYawmiLocale(language = currentLanguage) {
-      TaskEditorSheetContent(
-        isEditMode = formState.isEditMode,
-        title = formState.title,
-        description = formState.description,
-        scheduledDate = formState.scheduledDate,
-        startTime = formState.startTime,
-        endTime = formState.endTime,
-        spansNextDay = formState.spansNextDay,
-        priority = formState.priority,
-        categories = categories,
-        selectedCategoryId = formState.selectedCategoryId,
-        notes = formState.notes,
-        recurrenceExpanded = formState.recurrenceExpanded,
-        recurrenceDraft = formState.recurrenceDraft,
-        showRemindersSection = taskReminderUseCases != null,
-        remindersExpanded = formState.remindersExpanded,
-        reminderDrafts = formState.reminderDrafts,
-        titleError = formState.titleError,
-        dateError = formState.dateError,
-        startTimeError = formState.startTimeError,
-        endTimeError = formState.endTimeError,
-        generalError = formState.generalError,
-        partialSaveWarning = formState.partialSaveWarning,
-        isSaving = formState.isSaving,
-        localClock = localClock,
-        onTitleChange = formState::updateTitle,
-        onDescriptionChange = formState::updateDescription,
-        onSelectDate = formState::selectDate,
-        onOpenStartDatePicker = formState::openStartDatePicker,
-        onOpenStartTimePicker = formState::openStartTimePicker,
-        onOpenEndTimePicker = formState::openEndTimePicker,
-        onClearStartTime = formState::clearStartTime,
-        onClearEndTime = formState::clearEndTime,
-        onSpansNextDayChange = formState::updateSpansNextDay,
-        onPriorityChange = formState::updatePriority,
-        onManageCategoriesClick = onManageCategoriesClick,
-        onSelectCategory = formState::selectCategory,
-        onToggleRecurrenceExpanded = formState::toggleRecurrenceExpanded,
-        onRecurrenceDraftChange = formState::updateRecurrenceDraft,
-        onOpenRecurrenceEndDatePicker = formState::openRecurrenceEndDatePicker,
-        onToggleRemindersExpanded = formState::toggleRemindersExpanded,
-        onAddRelativeOffset = formState::addRelativeOffset,
-        onOpenCustomReminderTimePicker = formState::openCustomReminderTimePicker,
-        onRemoveReminder = formState::removeReminder,
-        onNotesChange = formState::updateNotes,
-        onDismiss = onDismiss,
-        onSaveClick = formState::handleSave,
-      )
+      Box(modifier = Modifier.fillMaxWidth().yawmiScreenBackground()) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+          YawmiMetallicSheetDragHandle()
+          TaskEditorSheetContent(
+            isEditMode = formState.isEditMode,
+            isTaskActive = formState.isTaskActive,
+            title = formState.title,
+            description = formState.description,
+            scheduledDate = formState.scheduledDate,
+            startTime = formState.startTime,
+            endTime = formState.endTime,
+            spansNextDay = formState.spansNextDay,
+            priority = formState.priority,
+            categories = categories,
+            selectedCategoryId = formState.selectedCategoryId,
+            notes = formState.notes,
+            recurrenceExpanded = formState.recurrenceExpanded,
+            recurrenceDraft = formState.recurrenceDraft,
+            showRemindersSection = taskReminderUseCases != null,
+            remindersExpanded = formState.remindersExpanded,
+            reminderDrafts = formState.reminderDrafts,
+            titleError = formState.titleError,
+            dateError = formState.dateError,
+            startTimeError = formState.startTimeError,
+            endTimeError = formState.endTimeError,
+            generalError = formState.generalError,
+            partialSaveWarning = formState.partialSaveWarning,
+            isSaving = formState.isSaving,
+            extrasLoaded = formState.extrasLoaded,
+            localClock = localClock,
+            onTitleChange = formState::updateTitle,
+            onDescriptionChange = formState::updateDescription,
+            onSelectDate = formState::selectDate,
+            onOpenStartDatePicker = formState::openStartDatePicker,
+            onOpenStartTimePicker = formState::openStartTimePicker,
+            onOpenEndTimePicker = formState::openEndTimePicker,
+            onClearStartTime = formState::clearStartTime,
+            onClearEndTime = formState::clearEndTime,
+            onSpansNextDayChange = formState::updateSpansNextDay,
+            onPriorityChange = formState::updatePriority,
+            onManageCategoriesClick = onManageCategoriesClick,
+            onSelectCategory = formState::selectCategory,
+            onToggleRecurrenceExpanded = formState::toggleRecurrenceExpanded,
+            onRecurrenceDraftChange = formState::updateRecurrenceDraft,
+            onOpenRecurrenceEndDatePicker = formState::openRecurrenceEndDatePicker,
+            onToggleRemindersExpanded = formState::toggleRemindersExpanded,
+            onAddRelativeOffset = formState::addRelativeOffset,
+            onOpenCustomReminderTimePicker = formState::openCustomReminderTimePicker,
+            onToggleReminderReEnable = formState::toggleReminderReEnable,
+            onRemoveReminder = formState::removeReminder,
+            onNotesChange = formState::updateNotes,
+            onDismiss = onDismiss,
+            onSaveClick = formState::handleSave,
+          )
+        }
+      }
     }
   }
 }
@@ -800,6 +971,7 @@ fun TaskEditorSheet(
 @Composable
 private fun TaskEditorSheetContent(
   isEditMode: Boolean,
+  isTaskActive: Boolean,
   title: String,
   description: String,
   scheduledDate: String,
@@ -822,6 +994,7 @@ private fun TaskEditorSheetContent(
   generalError: String?,
   partialSaveWarning: String?,
   isSaving: Boolean,
+  extrasLoaded: Boolean,
   localClock: LocalClock,
   onTitleChange: (String) -> Unit,
   onDescriptionChange: (String) -> Unit,
@@ -841,6 +1014,7 @@ private fun TaskEditorSheetContent(
   onToggleRemindersExpanded: () -> Unit,
   onAddRelativeOffset: (Int) -> Unit,
   onOpenCustomReminderTimePicker: () -> Unit,
+  onToggleReminderReEnable: (String) -> Unit,
   onRemoveReminder: (String) -> Unit,
   onNotesChange: (String) -> Unit,
   onDismiss: () -> Unit,
@@ -848,23 +1022,40 @@ private fun TaskEditorSheetContent(
   modifier: Modifier = Modifier,
 ) {
   val localizedContext = LocalContext.current
+  val textFieldColors = taskEditorGoldTextFieldColors()
+  val sectionLabelColor = taskEditorSecondaryLabelColor()
+  val goldAccentColor = taskEditorGoldAccentColor()
 
   Column(
     modifier =
       modifier
         .fillMaxWidth()
         .verticalScroll(rememberScrollState())
-        .padding(horizontal = 20.dp, vertical = 12.dp),
+        .padding(horizontal = 20.dp, vertical = 8.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    Text(
-      text =
-        if (!isEditMode) stringResource(R.string.task_editor_new_title)
-        else stringResource(R.string.task_editor_edit_title),
-      style = MaterialTheme.typography.titleLarge,
-      color = MaterialTheme.colorScheme.onSurface,
-      modifier = Modifier.testTag("task_editor_heading"),
-    )
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      YawmiMetallicIconBadge(highlighted = true, size = 34.dp) {
+        Icon(
+          imageVector = Icons.Outlined.EditNote,
+          contentDescription = null,
+          tint = goldAccentColor,
+          modifier = Modifier.size(18.dp),
+        )
+      }
+      Text(
+        text =
+          if (!isEditMode) stringResource(R.string.task_editor_new_title)
+          else stringResource(R.string.task_editor_edit_title),
+        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = Modifier.testTag("task_editor_heading"),
+      )
+    }
 
     OutlinedTextField(
       value = title,
@@ -875,6 +1066,8 @@ private fun TaskEditorSheetContent(
       isError = titleError != null,
       supportingText =
         titleError?.let { msg -> { Text(msg, modifier = Modifier.testTag("task_title_error")) } },
+      shape = MaterialTheme.shapes.medium,
+      colors = textFieldColors,
       modifier = Modifier.fillMaxWidth().testTag("task_title_input"),
     )
 
@@ -883,6 +1076,8 @@ private fun TaskEditorSheetContent(
       onValueChange = onDescriptionChange,
       label = { Text(stringResource(R.string.task_field_description_label)) },
       maxLines = 3,
+      shape = MaterialTheme.shapes.medium,
+      colors = textFieldColors,
       modifier = Modifier.fillMaxWidth().testTag("task_description_input"),
     )
 
@@ -907,26 +1102,19 @@ private fun TaskEditorSheetContent(
     Text(
       text = stringResource(R.string.task_field_priority_section),
       style = MaterialTheme.typography.labelLarge,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      color = sectionLabelColor,
     )
     Row(
       modifier = Modifier.fillMaxWidth(),
       horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       listOf(TaskPriority.HIGH, TaskPriority.MEDIUM, TaskPriority.LOW).forEach { option ->
-        FilterChip(
+        TaskEditorGoldFilterChip(
           selected = priority == option,
           onClick = { onPriorityChange(option) },
           label = { Text(stringResource(option.labelRes())) },
-          colors =
-            FilterChipDefaults.filterChipColors(
-              selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-              selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ),
           modifier =
-            Modifier.weight(1f)
-              .minimumInteractiveComponentSize()
-              .testTag("task_priority_${option.name.lowercase()}"),
+            Modifier.weight(1f).testTag("task_priority_${option.name.lowercase()}"),
         )
       }
     }
@@ -939,10 +1127,11 @@ private fun TaskEditorSheetContent(
       Text(
         text = stringResource(R.string.task_field_category_section),
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = sectionLabelColor,
       )
       TextButton(
         onClick = onManageCategoriesClick,
+        colors = ButtonDefaults.textButtonColors(contentColor = goldAccentColor),
         modifier =
           Modifier.minimumInteractiveComponentSize().testTag("task_manage_categories_btn"),
       ) {
@@ -961,23 +1150,33 @@ private fun TaskEditorSheetContent(
       horizontalArrangement = Arrangement.spacedBy(8.dp),
       verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-      FilterChip(
+      TaskEditorGoldFilterChip(
         selected = selectedCategoryId == null,
         onClick = { onSelectCategory(null) },
         label = { Text(stringResource(R.string.category_none)) },
-        modifier = Modifier.minimumInteractiveComponentSize().testTag("task_category_none"),
+        modifier = Modifier.testTag("task_category_none"),
       )
       categories.forEach { cat ->
         val dotColor = CategoryTokens.resolveColor(cat.colorToken)
-        FilterChip(
-          selected = selectedCategoryId == cat.id,
+        val isCatSelected = selectedCategoryId == cat.id
+        TaskEditorGoldFilterChip(
+          selected = isCatSelected,
           onClick = { onSelectCategory(cat.id) },
           leadingIcon = {
-            Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(dotColor))
+            Box(
+              modifier =
+                Modifier.size(10.dp)
+                  .clip(CircleShape)
+                  .background(dotColor)
+                  .border(
+                    width = if (isCatSelected) 1.dp else 0.dp,
+                    color = if (isCatSelected) GOLD_INK.copy(alpha = 0.45f) else Color.Transparent,
+                    shape = CircleShape,
+                  )
+            )
           },
           label = { Text(cat.name) },
-          modifier =
-            Modifier.minimumInteractiveComponentSize().testTag("task_category_${cat.id}"),
+          modifier = Modifier.testTag("task_category_${cat.id}"),
         )
       }
     }
@@ -989,6 +1188,7 @@ private fun TaskEditorSheetContent(
       onDraftChange = onRecurrenceDraftChange,
       onOpenEndDatePicker = onOpenRecurrenceEndDatePicker,
       hasScheduledDate = scheduledDate.isNotBlank(),
+      isTaskActive = isTaskActive,
     )
 
     if (showRemindersSection) {
@@ -1001,6 +1201,8 @@ private fun TaskEditorSheetContent(
         onAddRelativeOffset = onAddRelativeOffset,
         onOpenCustomTimePicker = onOpenCustomReminderTimePicker,
         onRemoveReminder = onRemoveReminder,
+        isTaskActive = isTaskActive,
+        onToggleReEnableReminder = onToggleReminderReEnable,
       )
     }
 
@@ -1009,6 +1211,8 @@ private fun TaskEditorSheetContent(
       onValueChange = onNotesChange,
       label = { Text(stringResource(R.string.task_field_notes_label)) },
       maxLines = 3,
+      shape = MaterialTheme.shapes.medium,
+      colors = textFieldColors,
       modifier = Modifier.fillMaxWidth().testTag("task_notes_input"),
     )
 
@@ -1041,10 +1245,9 @@ private fun TaskEditorSheetContent(
       modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
       horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      OutlinedButton(
+      TaskEditorGoldFramedButton(
         onClick = onDismiss,
-        modifier =
-          Modifier.weight(1f).minimumInteractiveComponentSize().testTag("task_cancel_btn"),
+        modifier = Modifier.weight(1f).testTag("task_cancel_btn"),
       ) {
         Text(
           stringResource(
@@ -1052,10 +1255,10 @@ private fun TaskEditorSheetContent(
           )
         )
       }
-      Button(
-        enabled = !isSaving,
+      TaskEditorGoldButton(
+        enabled = !isSaving && extrasLoaded,
         onClick = { onSaveClick(localizedContext) },
-        modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("task_save_btn"),
+        modifier = Modifier.weight(1f).testTag("task_save_btn"),
       ) {
         Text(stringResource(R.string.action_save))
       }
