@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.example.ui.theme.DarkScreenBackdrop
 import com.example.ui.theme.GOLD_BASE
 import com.example.ui.theme.GOLD_CHAMPAGNE
 import com.example.ui.theme.GOLD_INK
@@ -169,7 +170,7 @@ fun Modifier.yawmiScreenBackground(): Modifier = composed {
   val palette = LocalYawmiMetallicPalette.current
   val layoutDirection = LocalLayoutDirection.current
   val screenBackgroundColor =
-    if (palette.isDark) Color(0xFF0D0B08) else MaterialTheme.colorScheme.background
+    if (palette.isDark) DarkScreenBackdrop else MaterialTheme.colorScheme.background
 
   this
     .background(screenBackgroundColor)

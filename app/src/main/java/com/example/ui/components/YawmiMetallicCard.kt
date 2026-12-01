@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -26,15 +25,13 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.example.ui.theme.DarkPrimaryContainer
 import com.example.ui.theme.GOLD_ANTIQUE
 import com.example.ui.theme.GOLD_CHAMPAGNE
-import com.example.ui.theme.LightPrimaryContainer
-import com.example.ui.theme.LightTertiaryContainer
 import com.example.ui.theme.LocalYawmiMetallicPalette
 import com.example.ui.theme.LocalYawmiSemanticColors
+import com.example.ui.theme.YawmiMetallicCardGradientTokens
+import com.example.ui.theme.directionalLinearBrush
 
 /**
  * Visual hierarchy levels for [YawmiMetallicCard].
@@ -51,20 +48,9 @@ enum class YawmiMetallicCardStyle {
 }
 
 internal object YawmiMetallicCardTokens {
-  val DarkGoldAccentedStops: List<Color> =
-    listOf(
-      Color(0xFF332914),
-      DarkPrimaryContainer,
-      Color(0xFF221C0E),
-      Color(0xFF1A150B),
-    )
+  val DarkGoldAccentedStops: List<Color> = YawmiMetallicCardGradientTokens.DarkGoldAccentedStops
 
-  val LightGoldAccentedStops: List<Color> =
-    listOf(
-      Color(0xFFFCF6E6),
-      LightTertiaryContainer,
-      LightPrimaryContainer,
-    )
+  val LightGoldAccentedStops: List<Color> = YawmiMetallicCardGradientTokens.LightGoldAccentedStops
 }
 
 /**
@@ -114,7 +100,7 @@ fun YawmiMetallicCard(
         } else {
           YawmiMetallicCardTokens.LightGoldAccentedStops
         }
-      directionalCardBrush(colors = stops, layoutDirection = layoutDirection)
+      directionalLinearBrush(colors = stops, layoutDirection = layoutDirection)
     }
 
   val baseInteractionModifier =
@@ -220,21 +206,3 @@ fun YawmiMetallicCard(
   }
 }
 
-private fun directionalCardBrush(
-  colors: List<Color>,
-  layoutDirection: LayoutDirection,
-): Brush =
-  when (layoutDirection) {
-    LayoutDirection.Ltr ->
-      Brush.linearGradient(
-        colors = colors,
-        start = Offset(0f, 0f),
-        end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
-      )
-    LayoutDirection.Rtl ->
-      Brush.linearGradient(
-        colors = colors,
-        start = Offset(Float.POSITIVE_INFINITY, 0f),
-        end = Offset(0f, Float.POSITIVE_INFINITY),
-      )
-  }

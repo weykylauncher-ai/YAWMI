@@ -77,14 +77,26 @@ import com.example.core.i18n.ProvideYawmiLocale
 import com.example.core.preferences.AppLanguage
 import com.example.feature.tasks.components.drawGoldPinpointGlint
 import com.example.feature.tasks.components.yawmi24kGoldFoilSurface
+import com.example.ui.theme.DarkIconBadgeBg
+import com.example.ui.theme.DarkIconBadgeMutedBg
+import com.example.ui.theme.DarkObsidianProminent1
+import com.example.ui.theme.DarkOverdue
 import com.example.ui.theme.GOLD_ANTIQUE
 import com.example.ui.theme.GOLD_BASE
 import com.example.ui.theme.GOLD_BRIGHT
 import com.example.ui.theme.GOLD_CHAMPAGNE
 import com.example.ui.theme.GOLD_DEEP
 import com.example.ui.theme.GOLD_INK
+import com.example.ui.theme.Gold24kGlintCore
+import com.example.ui.theme.Gold24kInnerHighlight
+import com.example.ui.theme.Gold24kSpecularStreak
 import com.example.ui.theme.LIGHT_GOLD_TEXT
+import com.example.ui.theme.LightIconBadgeBg
+import com.example.ui.theme.LightIconBadgeMutedBg
+import com.example.ui.theme.LightIvoryProminent0
 import com.example.ui.theme.LocalYawmiMetallicPalette
+import com.example.ui.theme.YawmiOpaqueSurfaceTokens
+import com.example.ui.theme.directionalLinearBrush
 
 enum class YawmiOpaqueCardTier {
   STANDARD,
@@ -101,7 +113,7 @@ fun Modifier.yawmiOpaqueMetallicCardSurface(
   layoutDirection: LayoutDirection,
   tier: YawmiOpaqueCardTier = YawmiOpaqueCardTier.PROMINENT,
   isError: Boolean = false,
-  errorColor: Color = Color(0xFFE5735C),
+  errorColor: Color = DarkOverdue,
   showWave: Boolean = true,
   showGlint: Boolean = true,
   showSecondaryGlint: Boolean = false,
@@ -129,48 +141,20 @@ fun Modifier.yawmiOpaqueMetallicCardSurface(
       }
 
     // 1. 100% opaque base gradient (alpha = 1.0f on every stop)
-    val baseBrush =
+    val baseStops =
       if (isDark) {
-        if (isProminent) {
-          Brush.linearGradient(
-            0.00f to Color(0xFF231B0F),
-            0.35f to Color(0xFF18130B),
-            0.72f to Color(0xFF110D08),
-            1.00f to Color(0xFF1C160B),
-            start = Offset(startX, 0f),
-            end = Offset(endX, height),
-          )
-        } else {
-          Brush.linearGradient(
-            0.00f to Color(0xFF1A150E),
-            0.38f to Color(0xFF13100B),
-            0.75f to Color(0xFF0D0B08),
-            1.00f to Color(0xFF15120C),
-            start = Offset(startX, 0f),
-            end = Offset(endX, height),
-          )
-        }
+        if (isProminent) YawmiOpaqueSurfaceTokens.DarkProminentBaseStops
+        else YawmiOpaqueSurfaceTokens.DarkStandardBaseStops
       } else {
-        if (isProminent) {
-          Brush.linearGradient(
-            0.00f to Color(0xFFFCF7EB),
-            0.42f to Color(0xFFF5ECD7),
-            0.78f to Color(0xFFEDE2C7),
-            1.00f to Color(0xFFF7F0DF),
-            start = Offset(startX, 0f),
-            end = Offset(endX, height),
-          )
-        } else {
-          Brush.linearGradient(
-            0.00f to Color(0xFFFCF9F2),
-            0.45f to Color(0xFFF6F1E5),
-            0.80f to Color(0xFFEEE8D9),
-            1.00f to Color(0xFFF8F4EA),
-            start = Offset(startX, 0f),
-            end = Offset(endX, height),
-          )
-        }
+        if (isProminent) YawmiOpaqueSurfaceTokens.LightProminentBaseStops
+        else YawmiOpaqueSurfaceTokens.LightStandardBaseStops
       }
+    val baseBrush =
+      Brush.linearGradient(
+        colorStops = baseStops,
+        start = Offset(startX, 0f),
+        end = Offset(endX, height),
+      )
 
     // 2. Soft corner radial sheen + diagonal metallic streak
     val cornerGlowCenter =
@@ -203,7 +187,7 @@ fun Modifier.yawmiOpaqueMetallicCardSurface(
     val streakBrush =
       Brush.linearGradient(
         0.00f to Color.Transparent,
-        0.45f to Color(0xFFFFF5CC).copy(alpha = streakAlpha),
+        0.45f to Gold24kSpecularStreak.copy(alpha = streakAlpha),
         0.78f to GOLD_CHAMPAGNE.copy(alpha = streakAlpha * 0.75f),
         1.00f to Color.Transparent,
         start = streakStart,
@@ -262,35 +246,24 @@ fun Modifier.yawmiOpaqueMetallicCardSurface(
       Brush.verticalGradient(
         colors =
           if (isDark) {
-            listOf(Color(0xFF8C6218), Color(0xFF47300A))
+            YawmiOpaqueSurfaceTokens.DarkOuterChamferColors
           } else {
-            listOf(Color(0xFFB58628), Color(0xFF704D12))
+            YawmiOpaqueSurfaceTokens.LightOuterChamferColors
           },
         startY = 0f,
         endY = height,
       )
     val primaryRimBrush =
-      if (isProminent) {
-        Brush.linearGradient(
-          0.00f to Color(0xFFFFF6CC),
-          0.22f to Color(0xFFF0C64C),
-          0.50f to Color(0xFF9E6F1A),
-          0.76f to Color(0xFFD4AF37),
-          1.00f to Color(0xFFFFF2B8),
-          start = Offset(startX, 0f),
-          end = Offset(endX, height),
-        )
-      } else {
-        Brush.linearGradient(
-          0.00f to Color(0xFFF8E69E),
-          0.26f to Color(0xFFD8AE42),
-          0.54f to Color(0xFF875E18),
-          0.80f to Color(0xFFC2952C),
-          1.00f to Color(0xFFEDD178),
-          start = Offset(startX, 0f),
-          end = Offset(endX, height),
-        )
-      }
+      Brush.linearGradient(
+        colorStops =
+          if (isProminent) {
+            YawmiOpaqueSurfaceTokens.ProminentPrimaryRimStops
+          } else {
+            YawmiOpaqueSurfaceTokens.StandardPrimaryRimStops
+          },
+        start = Offset(startX, 0f),
+        end = Offset(endX, height),
+      )
 
     val insetPx = 1.2.dp.toPx()
     val innerCornerPx = (cornerRadiusPx - insetPx).coerceAtLeast(1f)
@@ -310,7 +283,7 @@ fun Modifier.yawmiOpaqueMetallicCardSurface(
       Brush.verticalGradient(
         colors =
           listOf(
-            Color(0xFFFFF7D4).copy(
+            Gold24kInnerHighlight.copy(
               alpha =
                 if (isDark) {
                   if (isProminent) 0.40f else 0.24f
@@ -343,7 +316,7 @@ fun Modifier.yawmiOpaqueMetallicCardSurface(
       Offset(if (isRtl) 10.dp.toPx() else width - 10.dp.toPx(), 4.dp.toPx())
     val secondaryGlintCenter =
       Offset(if (isRtl) width - 12.dp.toPx() else 12.dp.toPx(), height - 4.dp.toPx())
-    val glintColorCore = Color(0xFFFFFDF0)
+    val glintColorCore = Gold24kGlintCore
 
     onDrawBehind {
       clipPath(cardClipPath) {
@@ -430,10 +403,10 @@ fun YawmiMetallicIconBadge(
   val palette = LocalYawmiMetallicPalette.current
   val bgColor =
     when {
-      palette.isDark && highlighted -> Color(0xFF2D2311)
-      palette.isDark -> Color(0xFF201B12)
-      highlighted -> Color(0xFFF6E7BE)
-      else -> Color(0xFFF3ECE0)
+      palette.isDark && highlighted -> DarkIconBadgeBg
+      palette.isDark -> DarkIconBadgeMutedBg
+      highlighted -> LightIconBadgeBg
+      else -> LightIconBadgeMutedBg
     }
   val borderColor =
     when {
@@ -587,7 +560,7 @@ fun YawmiMetallicAlertDialog(
 @Composable
 fun yawmiMetallicDatePickerColors(): DatePickerColors {
   val palette = LocalYawmiMetallicPalette.current
-  val containerColor = if (palette.isDark) Color(0xFF18130B) else Color(0xFFFCF7EB)
+  val containerColor = if (palette.isDark) DarkObsidianProminent1 else LightIvoryProminent0
   val accentColor = if (palette.isDark) GOLD_CHAMPAGNE else LIGHT_GOLD_TEXT
   val dividerColor =
     if (palette.isDark) GOLD_BASE.copy(alpha = 0.24f) else GOLD_ANTIQUE.copy(alpha = 0.22f)
@@ -783,32 +756,11 @@ fun YawmiMetallicDropdownMenuItem(
     remember(palette, layoutDirection) {
       val stops =
         if (palette.isDark) {
-          listOf(
-            Color(0xFF342710),
-            Color(0xFF251C0B),
-            Color(0xFF2E220E),
-          )
+          YawmiOpaqueSurfaceTokens.DarkDropdownSelectedStops
         } else {
-          listOf(
-            Color(0xFFFBF0D2),
-            Color(0xFFF4E1B2),
-            Color(0xFFF8EBC8),
-          )
+          YawmiOpaqueSurfaceTokens.LightDropdownSelectedStops
         }
-      when (layoutDirection) {
-        LayoutDirection.Rtl ->
-          Brush.linearGradient(
-            colors = stops,
-            start = Offset(Float.POSITIVE_INFINITY, 0f),
-            end = Offset(0f, Float.POSITIVE_INFINITY),
-          )
-        LayoutDirection.Ltr ->
-          Brush.linearGradient(
-            colors = stops,
-            start = Offset(0f, 0f),
-            end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
-          )
-      }
+      directionalLinearBrush(colors = stops, layoutDirection = layoutDirection)
     }
 
   val selectedRimBrush =
@@ -827,20 +779,7 @@ fun YawmiMetallicDropdownMenuItem(
             GOLD_ANTIQUE.copy(alpha = 0.75f),
           )
         }
-      when (layoutDirection) {
-        LayoutDirection.Rtl ->
-          Brush.linearGradient(
-            colors = stops,
-            start = Offset(Float.POSITIVE_INFINITY, 0f),
-            end = Offset(0f, Float.POSITIVE_INFINITY),
-          )
-        LayoutDirection.Ltr ->
-          Brush.linearGradient(
-            colors = stops,
-            start = Offset(0f, 0f),
-            end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
-          )
-      }
+      directionalLinearBrush(colors = stops, layoutDirection = layoutDirection)
     }
 
   val contentColor =

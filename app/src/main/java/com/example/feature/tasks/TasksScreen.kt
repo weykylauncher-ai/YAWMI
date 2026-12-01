@@ -127,16 +127,22 @@ import com.example.ui.components.YawmiOpaqueCardTier
 import com.example.ui.components.yawmiMetallicDatePickerColors
 import com.example.ui.components.yawmiOpaqueMetallicCardSurface
 import com.example.ui.components.yawmiScreenBackground
+import com.example.ui.theme.DarkNavDivider
+import com.example.ui.theme.DarkNavInactiveText
 import com.example.ui.theme.GOLD_ANTIQUE
 import com.example.ui.theme.GOLD_BASE
 import com.example.ui.theme.GOLD_BRIGHT
 import com.example.ui.theme.GOLD_CHAMPAGNE
 import com.example.ui.theme.GOLD_DEEP
 import com.example.ui.theme.GOLD_INK
+import com.example.ui.theme.Gold24kGlintCore
+import com.example.ui.theme.Gold24kInnerHighlight
+import com.example.ui.theme.Gold24kSpecularStreak
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LIGHT_GOLD_TEXT
 import com.example.ui.theme.LocalYawmiMetallicPalette
 import com.example.ui.theme.LocalYawmiSemanticColors
+import com.example.ui.theme.YawmiOpaqueSurfaceTokens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1063,9 +1069,9 @@ private fun TasksGoldFilterChip(
   val isGoldActive = selected || isPressed
   val shape = MaterialTheme.shapes.small
 
-  val inactiveBorder = if (palette.isDark) Color(0xFF2D271A) else semantic.borderSubtle
+  val inactiveBorder = if (palette.isDark) DarkNavDivider else semantic.borderSubtle
   val inactiveContent =
-    if (palette.isDark) Color(0xFFDAD4C7) else MaterialTheme.colorScheme.onSurfaceVariant
+    if (palette.isDark) DarkNavInactiveText else MaterialTheme.colorScheme.onSurfaceVariant
   val contentColor = if (isGoldActive) GOLD_INK else inactiveContent
 
   Row(
@@ -1216,19 +1222,13 @@ private fun TasksPriorityGoldSectionCard(
             val baseBrush =
               if (palette.isDark) {
                 Brush.linearGradient(
-                  0.00f to Color(0xFF231B0F),
-                  0.35f to Color(0xFF18130B),
-                  0.72f to Color(0xFF110D08),
-                  1.00f to Color(0xFF1C160B),
+                  *YawmiOpaqueSurfaceTokens.DarkProminentBaseStops,
                   start = Offset(startX, 0f),
                   end = Offset(endX, height),
                 )
               } else {
                 Brush.linearGradient(
-                  0.00f to Color(0xFFFCF7EB),
-                  0.42f to Color(0xFFF5ECD7),
-                  0.78f to Color(0xFFEDE2C7),
-                  1.00f to Color(0xFFF7F0DF),
+                  *YawmiOpaqueSurfaceTokens.LightProminentBaseStops,
                   start = Offset(startX, 0f),
                   end = Offset(endX, height),
                 )
@@ -1253,7 +1253,7 @@ private fun TasksPriorityGoldSectionCard(
             val streakBrush =
               Brush.linearGradient(
                 0.00f to Color.Transparent,
-                0.45f to Color(0xFFFFF5CC).copy(alpha = streakAlpha),
+                0.45f to Gold24kSpecularStreak.copy(alpha = streakAlpha),
                 0.78f to GOLD_CHAMPAGNE.copy(alpha = streakAlpha * 0.75f),
                 1.00f to Color.Transparent,
                 start = streakStart,
@@ -1304,20 +1304,16 @@ private fun TasksPriorityGoldSectionCard(
               Brush.verticalGradient(
                 colors =
                   if (palette.isDark) {
-                    listOf(Color(0xFF8C6218), Color(0xFF47300A))
+                    YawmiOpaqueSurfaceTokens.DarkOuterChamferColors
                   } else {
-                    listOf(Color(0xFFB58628), Color(0xFF704D12))
+                    YawmiOpaqueSurfaceTokens.LightOuterChamferColors
                   },
                 startY = 0f,
                 endY = height,
               )
             val primaryRimBrush =
               Brush.linearGradient(
-                0.00f to Color(0xFFFFF6CC),
-                0.22f to Color(0xFFF0C64C),
-                0.50f to Color(0xFF9E6F1A),
-                0.76f to Color(0xFFD4AF37),
-                1.00f to Color(0xFFFFF2B8),
+                *YawmiOpaqueSurfaceTokens.ProminentPrimaryRimStops,
                 start = Offset(startX, 0f),
                 end = Offset(endX, height),
               )
@@ -1340,7 +1336,7 @@ private fun TasksPriorityGoldSectionCard(
               Brush.verticalGradient(
                 colors =
                   listOf(
-                    Color(0xFFFFF7D4).copy(alpha = if (palette.isDark) 0.40f else 0.45f),
+                    Gold24kInnerHighlight.copy(alpha = if (palette.isDark) 0.40f else 0.45f),
                     GOLD_CHAMPAGNE.copy(alpha = 0.12f),
                     Color.Transparent,
                   ),
@@ -1359,7 +1355,7 @@ private fun TasksPriorityGoldSectionCard(
               Offset(if (isRtl) 10.dp.toPx() else width - 10.dp.toPx(), 4.dp.toPx())
             val secondaryGlintCenter =
               Offset(if (isRtl) width - 12.dp.toPx() else 12.dp.toPx(), height - 4.dp.toPx())
-            val glintColorCore = Color(0xFFFFFDF0)
+            val glintColorCore = Gold24kGlintCore
 
             onDrawBehind {
               clipPath(cardClipPath) {

@@ -81,6 +81,7 @@ import com.example.ui.components.YawmiMetallicIconBadge
 import com.example.ui.components.YawmiMetallicSheetDragHandle
 import com.example.ui.components.yawmiMetallicDatePickerColors
 import com.example.ui.components.yawmiScreenBackground
+import com.example.ui.theme.DarkScreenBackdrop
 import com.example.ui.theme.GOLD_INK
 import com.example.ui.theme.LocalYawmiMetallicPalette
 import java.time.LocalTime
@@ -896,7 +897,7 @@ fun TaskEditorSheet(
 
   val palette = LocalYawmiMetallicPalette.current
   val sheetBackgroundColor =
-    if (palette.isDark) Color(0xFF0D0B08) else MaterialTheme.colorScheme.background
+    if (palette.isDark) DarkScreenBackdrop else MaterialTheme.colorScheme.background
 
   ModalBottomSheet(
     onDismissRequest = onDismiss,

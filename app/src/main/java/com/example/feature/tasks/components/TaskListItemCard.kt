@@ -25,8 +25,6 @@ import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Update
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
@@ -70,12 +67,22 @@ import com.example.ui.components.YawmiMetallicDropdownMenu
 import com.example.ui.components.YawmiMetallicDropdownMenuItem
 import com.example.ui.components.YawmiOpaqueCardTier
 import com.example.ui.components.yawmiOpaqueMetallicCardSurface
+import com.example.ui.theme.GOLD_BASE
 import com.example.ui.theme.GOLD_BRIGHT
 import com.example.ui.theme.GOLD_CHAMPAGNE
-import com.example.ui.theme.GOLD_DEEP
+import com.example.ui.theme.Gold24kDeepShadow
+import com.example.ui.theme.Gold24kFoldCrestTip
+import com.example.ui.theme.Gold24kGlintCore
+import com.example.ui.theme.Gold24kInnerHighlight
+import com.example.ui.theme.Gold24kPolished
+import com.example.ui.theme.Gold24kSpecularStreak
+import com.example.ui.theme.Gold24kSweepGlow
+import com.example.ui.theme.Gold24kTopRibbon
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalYawmiMetallicPalette
 import com.example.ui.theme.LocalYawmiSemanticColors
+import com.example.ui.theme.YawmiGold24kStops
+import com.example.ui.theme.YawmiOpaqueSurfaceTokens
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -496,36 +503,25 @@ internal fun Modifier.yawmiGoldBevelFrame(
       Brush.verticalGradient(
         colors =
           if (isDark) {
-            listOf(Color(0xFF8C6218), Color(0xFF47300A))
+            YawmiOpaqueSurfaceTokens.DarkOuterChamferColors
           } else {
-            listOf(Color(0xFFB58628), Color(0xFF704D12))
+            YawmiOpaqueSurfaceTokens.LightOuterChamferColors
           },
         startY = 0f,
         endY = height,
       )
 
     val primaryRimBrush =
-      if (prominent) {
-        Brush.linearGradient(
-          0.00f to Color(0xFFFFF6CC),
-          0.22f to Color(0xFFF0C64C),
-          0.50f to Color(0xFF9E6F1A),
-          0.76f to Color(0xFFD4AF37),
-          1.00f to Color(0xFFFFF2B8),
-          start = Offset(startX, 0f),
-          end = Offset(endX, height),
-        )
-      } else {
-        Brush.linearGradient(
-          0.00f to Color(0xFFFFF5C4),
-          0.24f to Color(0xFFEBC14A),
-          0.52f to Color(0xFF936617),
-          0.78f to Color(0xFFCE9E30),
-          1.00f to Color(0xFFF4DC86),
-          start = Offset(startX, 0f),
-          end = Offset(endX, height),
-        )
-      }
+      Brush.linearGradient(
+        colorStops =
+          if (prominent) {
+            YawmiOpaqueSurfaceTokens.ProminentPrimaryRimStops
+          } else {
+            YawmiOpaqueSurfaceTokens.BevelPrimaryRimStops
+          },
+        start = Offset(startX, 0f),
+        end = Offset(endX, height),
+      )
 
     val insetPx = (if (prominent) 1.2.dp else 1.0.dp).toPx()
     val innerCornerPx = (cornerRadiusPx - insetPx).coerceAtLeast(1f)
@@ -546,7 +542,7 @@ internal fun Modifier.yawmiGoldBevelFrame(
       Brush.verticalGradient(
         colors =
           listOf(
-            Color(0xFFFFF7D4).copy(
+            Gold24kInnerHighlight.copy(
               alpha =
                 if (isDark) {
                   if (prominent) 0.42f else 0.32f
@@ -581,7 +577,7 @@ internal fun Modifier.yawmiGoldBevelFrame(
 
     onDrawWithContent {
       if (pressedOverlayAlpha > 0f) {
-        drawRect(color = Color(0xFFD4AF37).copy(alpha = pressedOverlayAlpha))
+        drawRect(color = GOLD_BASE.copy(alpha = pressedOverlayAlpha))
       }
       drawContent()
       clipPath(frameClipPath) {
@@ -593,7 +589,7 @@ internal fun Modifier.yawmiGoldBevelFrame(
         drawGoldPinpointGlint(
           center = primaryGlintCenter,
           radius = (if (prominent) 11.dp else 8.5.dp).toPx(),
-          coreColor = Color(0xFFFFFDF0),
+          coreColor = Gold24kGlintCore,
           intensity =
             if (isDark) {
               if (prominent) 0.70f else 0.52f
@@ -606,7 +602,7 @@ internal fun Modifier.yawmiGoldBevelFrame(
           drawGoldPinpointGlint(
             center = secondaryGlintCenter,
             radius = 8.5.dp.toPx(),
-            coreColor = Color(0xFFFFFDF0),
+            coreColor = Gold24kGlintCore,
             intensity = if (isDark) 0.48f else 0.36f,
             crossArmPx = 2.8.dp.toPx(),
           )
@@ -653,46 +649,21 @@ internal fun Modifier.yawmi24kGoldFoilSurface(
     val glowFactor = if (isPressed) 0.78f else 1.0f
 
     val foilBaseBrush =
-      when {
-        isPressed ->
-          Brush.linearGradient(
-            0.00f to Color(0xFF966818),
-            0.18f to Color(0xFFB38221),
-            0.42f to Color(0xFFC9982C),
-            0.68f to Color(0xFFDFB23B),
-            0.88f to Color(0xFFEBC14A),
-            1.00f to Color(0xFF966818),
-            start = Offset(startX, height * 0.90f),
-            end = Offset(endX, height * 0.06f),
-          )
-        compactTextFriendly ->
-          Brush.linearGradient(
-            0.00f to Color(0xFFA8771D),
-            0.16f to Color(0xFFC49229),
-            0.36f to Color(0xFFDFB23B),
-            0.58f to Color(0xFFF3CE5C),
-            0.80f to Color(0xFFF7E292),
-            1.00f to Color(0xFFB68422),
-            start = Offset(startX, height * 0.90f),
-            end = Offset(endX, height * 0.06f),
-          )
-        else ->
-          Brush.linearGradient(
-            0.00f to Color(0xFF8B5F14),
-            0.15f to GOLD_DEEP,
-            0.34f to Color(0xFFC9982C),
-            0.56f to Color(0xFFF0C64C),
-            0.78f to Color(0xFFF7E292),
-            1.00f to Color(0xFF9E6F1A),
-            start = Offset(startX, height * 0.90f),
-            end = Offset(endX, height * 0.06f),
-          )
-      }
+      Brush.linearGradient(
+        colorStops =
+          when {
+            isPressed -> YawmiGold24kStops.CompactPressedFoilColorStops
+            compactTextFriendly -> YawmiGold24kStops.CompactTextFoilColorStops
+            else -> YawmiGold24kStops.InteractiveFoilColorStops
+          },
+        start = Offset(startX, height * 0.90f),
+        end = Offset(endX, height * 0.06f),
+      )
 
     val sweepGlowBrush =
       Brush.radialGradient(
-        0.00f to Color(0xFFFFF4C8).copy(alpha = (if (isDark) 0.28f else 0.20f) * glowFactor),
-        0.45f to Color(0xFFF0C64C).copy(alpha = (if (isDark) 0.18f else 0.12f) * glowFactor),
+        0.00f to Gold24kSweepGlow.copy(alpha = (if (isDark) 0.28f else 0.20f) * glowFactor),
+        0.45f to Gold24kPolished.copy(alpha = (if (isDark) 0.18f else 0.12f) * glowFactor),
         1.00f to Color.Transparent,
         center = Offset(if (isRtl) width * 0.22f else width * 0.78f, height * 0.22f),
         radius = maxOf(width, height) * 0.65f,
@@ -714,7 +685,7 @@ internal fun Modifier.yawmi24kGoldFoilSurface(
       }
     val topRibbonBrush =
       Brush.linearGradient(
-        0.00f to Color(0xFFFFF4C4).copy(alpha = (if (isDark) 0.22f else 0.16f) * glowFactor),
+        0.00f to Gold24kTopRibbon.copy(alpha = (if (isDark) 0.22f else 0.16f) * glowFactor),
         0.60f to GOLD_BRIGHT.copy(alpha = 0.10f * glowFactor),
         1.00f to Color.Transparent,
         start = Offset(if (isRtl) width * 0.2f else width * 0.8f, 0f),
@@ -738,8 +709,8 @@ internal fun Modifier.yawmi24kGoldFoilSurface(
     val foldCrestBrush =
       Brush.linearGradient(
         0.00f to Color.Transparent,
-        0.48f to Color(0xFFF0C64C).copy(alpha = 0.24f * glowFactor),
-        1.00f to Color(0xFFFFF3BE).copy(alpha = 0.32f * glowFactor),
+        0.48f to Gold24kPolished.copy(alpha = 0.24f * glowFactor),
+        1.00f to Gold24kFoldCrestTip.copy(alpha = 0.32f * glowFactor),
         start = Offset(width * 0.40f, height),
         end = Offset(startX, height * 0.62f),
       )
@@ -749,8 +720,8 @@ internal fun Modifier.yawmi24kGoldFoilSurface(
     val streakBrush =
       Brush.linearGradient(
         0.00f to Color.Transparent,
-        0.35f to Color(0xFFFFF5CC).copy(alpha = 0.36f * glowFactor),
-        0.72f to Color(0xFFFFF5CC).copy(alpha = 0.56f * glowFactor),
+        0.35f to Gold24kSpecularStreak.copy(alpha = 0.36f * glowFactor),
+        0.72f to Gold24kSpecularStreak.copy(alpha = 0.56f * glowFactor),
         1.00f to Color.Transparent,
         start = streakStart,
         end = streakEnd,
@@ -758,17 +729,13 @@ internal fun Modifier.yawmi24kGoldFoilSurface(
 
     val outerChamferBrush =
       Brush.verticalGradient(
-        colors = listOf(Color(0xFF9E6F1A), Color(0xFF63410B)),
+        colors = YawmiGold24kStops.OuterDropLipColors,
         startY = 0f,
         endY = height,
       )
     val primaryRimBrush =
       Brush.linearGradient(
-        0.00f to Color(0xFFFFF4C2),
-        0.24f to Color(0xFFF0C64C),
-        0.52f to Color(0xFF8F6216),
-        0.78f to Color(0xFFC9982C),
-        1.00f to Color(0xFFF7E292),
+        colorStops = YawmiGold24kStops.PrimaryRimColorStops,
         start = Offset(startX, 0f),
         end = Offset(endX, height),
       )
@@ -791,7 +758,7 @@ internal fun Modifier.yawmi24kGoldFoilSurface(
       Brush.verticalGradient(
         colors =
           listOf(
-            Color(0xFFFFF7D4).copy(alpha = 0.46f * glowFactor),
+            Gold24kInnerHighlight.copy(alpha = 0.46f * glowFactor),
             GOLD_CHAMPAGNE.copy(alpha = 0.14f * glowFactor),
             Color.Transparent,
           ),
@@ -803,7 +770,7 @@ internal fun Modifier.yawmi24kGoldFoilSurface(
         colors =
           listOf(
             Color.Transparent,
-            Color(0xFF7B5412).copy(alpha = 0.44f),
+            Gold24kDeepShadow.copy(alpha = 0.44f),
           ),
         startY = height * 0.55f,
         endY = height,
@@ -825,7 +792,7 @@ internal fun Modifier.yawmi24kGoldFoilSurface(
         drawPath(path = topRibbonPath, brush = topRibbonBrush)
         drawPath(path = foldCrestPath, brush = foldCrestBrush)
         drawLine(
-          color = Color(0xFF7B5412).copy(alpha = 0.22f),
+          color = Gold24kDeepShadow.copy(alpha = 0.22f),
           start = streakStart + Offset(0f, 1.3.dp.toPx()),
           end = streakEnd + Offset(0f, 1.3.dp.toPx()),
           strokeWidth = 0.9.dp.toPx(),
@@ -846,7 +813,7 @@ internal fun Modifier.yawmi24kGoldFoilSurface(
       drawGoldPinpointGlint(
         center = topCornerGlintCenter,
         radius = 9.dp.toPx(),
-        coreColor = Color(0xFFFFFDF0),
+        coreColor = Gold24kGlintCore,
         intensity = (if (isDark) 0.78f else 0.62f) * glowFactor,
         crossArmPx = 3.2.dp.toPx(),
       )
@@ -854,7 +821,7 @@ internal fun Modifier.yawmi24kGoldFoilSurface(
         drawGoldPinpointGlint(
           center = bottomCornerGlintCenter,
           radius = 7.dp.toPx(),
-          coreColor = Color(0xFFFFFDF0),
+          coreColor = Gold24kGlintCore,
           intensity = (if (isDark) 0.54f else 0.42f) * glowFactor,
           crossArmPx = 2.4.dp.toPx(),
         )

@@ -109,6 +109,11 @@ import com.example.ui.components.YawmiOpaqueCardTier
 import com.example.ui.components.yawmiMetallicDatePickerColors
 import com.example.ui.components.yawmiOpaqueMetallicCardSurface
 import com.example.ui.components.yawmiScreenBackground
+import com.example.ui.theme.CalendarSelectedGoldCompletedDot
+import com.example.ui.theme.CalendarSelectedGoldOverdueDot
+import com.example.ui.theme.DarkGoldSubtleFrameBorder
+import com.example.ui.theme.DarkNavButtonBg
+import com.example.ui.theme.DarkTintedTodayCellBg
 import com.example.ui.theme.GOLD_ANTIQUE
 import com.example.ui.theme.GOLD_BASE
 import com.example.ui.theme.GOLD_BRIGHT
@@ -116,6 +121,9 @@ import com.example.ui.theme.GOLD_CHAMPAGNE
 import com.example.ui.theme.GOLD_INK
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LIGHT_GOLD_TEXT
+import com.example.ui.theme.LightIconBadgeBg
+import com.example.ui.theme.LightNavButtonBg
+import com.example.ui.theme.LightTintedTodayCellBg
 import com.example.ui.theme.LocalYawmiMetallicPalette
 import com.example.ui.theme.LocalYawmiSemanticColors
 import java.time.DayOfWeek
@@ -486,9 +494,9 @@ private fun CalendarTopControls(
   val palette = LocalYawmiMetallicPalette.current
   val layoutDirection = LocalLayoutDirection.current
   val goldAccent = if (palette.isDark) GOLD_CHAMPAGNE else LIGHT_GOLD_TEXT
-  val navButtonBg = if (palette.isDark) Color(0xFF1D170E) else Color(0xFFFAF3E2)
+  val navButtonBg = if (palette.isDark) DarkNavButtonBg else LightNavButtonBg
   val navButtonBorder =
-    if (palette.isDark) Color(0xFF6B5322) else GOLD_ANTIQUE.copy(alpha = 0.36f)
+    if (palette.isDark) DarkGoldSubtleFrameBorder else GOLD_ANTIQUE.copy(alpha = 0.36f)
   val switchTrayShape = RoundedCornerShape(14.dp)
 
   val monthTitle =
@@ -791,7 +799,7 @@ private fun CalendarWeekStripCard(
   val palette = LocalYawmiMetallicPalette.current
   val layoutDirection = LocalLayoutDirection.current
   val cardShape = RoundedCornerShape(20.dp)
-  val todayBg = if (palette.isDark) Color(0xFF282011) else Color(0xFFF3E4BA)
+  val todayBg = if (palette.isDark) DarkTintedTodayCellBg else LightTintedTodayCellBg
   val todayBorder = if (palette.isDark) GOLD_BASE else LIGHT_GOLD_TEXT
   val goldAccent = if (palette.isDark) GOLD_CHAMPAGNE else LIGHT_GOLD_TEXT
 
@@ -900,7 +908,7 @@ private fun CalendarDayBannerCard(
   val semantic = LocalYawmiSemanticColors.current
   val cardShape = RoundedCornerShape(20.dp)
   val goldAccent = if (palette.isDark) GOLD_CHAMPAGNE else LIGHT_GOLD_TEXT
-  val activePillContainer = if (palette.isDark) Color(0xFF282011) else Color(0xFFF6E7BE)
+  val activePillContainer = if (palette.isDark) DarkTintedTodayCellBg else LightIconBadgeBg
   val dividerColor =
     if (palette.isDark) GOLD_BASE.copy(alpha = 0.24f) else GOLD_ANTIQUE.copy(alpha = 0.22f)
 
@@ -1016,7 +1024,7 @@ private fun CalendarDayCell(
   val palette = LocalYawmiMetallicPalette.current
   val layoutDirection = LocalLayoutDirection.current
   val cellShape = RoundedCornerShape(12.dp)
-  val todayBg = if (palette.isDark) Color(0xFF282011) else Color(0xFFF3E4BA)
+  val todayBg = if (palette.isDark) DarkTintedTodayCellBg else LightTintedTodayCellBg
   val todayBorder = if (palette.isDark) GOLD_BASE else LIGHT_GOLD_TEXT
   val goldAccent = if (palette.isDark) GOLD_CHAMPAGNE else LIGHT_GOLD_TEXT
 
@@ -1081,14 +1089,15 @@ private fun DayIndicatorDots(
 ) {
   val palette = LocalYawmiMetallicPalette.current
   val semantic = LocalYawmiSemanticColors.current
-  val overdueDotColor = if (onSelectedGold) Color(0xFF8C1D18) else semantic.overdue
+  val overdueDotColor = if (onSelectedGold) CalendarSelectedGoldOverdueDot else semantic.overdue
   val activeDotColor =
     when {
       onSelectedGold -> GOLD_INK
       palette.isDark -> GOLD_CHAMPAGNE
       else -> LIGHT_GOLD_TEXT
     }
-  val completedDotColor = if (onSelectedGold) Color(0xFF0F5A36) else semantic.success
+  val completedDotColor =
+    if (onSelectedGold) CalendarSelectedGoldCompletedDot else semantic.success
 
   Row(
     modifier = Modifier.height(8.dp),
@@ -1232,7 +1241,7 @@ private fun CalendarAgendaEmptyCard(
   val layoutDirection = LocalLayoutDirection.current
   val cardShape = RoundedCornerShape(20.dp)
   val goldAccent = if (palette.isDark) GOLD_CHAMPAGNE else LIGHT_GOLD_TEXT
-  val medallionBg = if (palette.isDark) Color(0xFF282011) else Color(0xFFF6E7BE)
+  val medallionBg = if (palette.isDark) DarkTintedTodayCellBg else LightIconBadgeBg
   val medallionBorder =
     if (palette.isDark) GOLD_BASE.copy(alpha = 0.62f) else LIGHT_GOLD_TEXT.copy(alpha = 0.45f)
 

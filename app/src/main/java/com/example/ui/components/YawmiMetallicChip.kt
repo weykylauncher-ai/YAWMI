@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -37,31 +36,19 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected as semanticSelected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.example.ui.theme.DarkPrimaryContainer
 import com.example.ui.theme.GOLD_ANTIQUE
 import com.example.ui.theme.GOLD_BASE
 import com.example.ui.theme.GOLD_CHAMPAGNE
-import com.example.ui.theme.LightPrimaryContainer
-import com.example.ui.theme.LightTertiaryContainer
 import com.example.ui.theme.LocalYawmiMetallicPalette
 import com.example.ui.theme.LocalYawmiSemanticColors
+import com.example.ui.theme.YawmiMetallicCardGradientTokens
+import com.example.ui.theme.directionalLinearBrush
 
 internal object YawmiMetallicChipTokens {
-  val DarkSelectedStops: List<Color> =
-    listOf(
-      Color(0xFF332914),
-      DarkPrimaryContainer,
-      Color(0xFF211B0D),
-    )
+  val DarkSelectedStops: List<Color> = YawmiMetallicCardGradientTokens.DarkChipSelectedStops
 
-  val LightSelectedStops: List<Color> =
-    listOf(
-      Color(0xFFFCF6E6),
-      LightTertiaryContainer,
-      LightPrimaryContainer,
-    )
+  val LightSelectedStops: List<Color> = YawmiMetallicCardGradientTokens.LightChipSelectedStops
 }
 
 /**
@@ -96,7 +83,7 @@ fun YawmiMetallicFilterChip(
         } else {
           YawmiMetallicChipTokens.LightSelectedStops
         }
-      directionalChipBrush(colors = stops, layoutDirection = layoutDirection)
+      directionalLinearBrush(colors = stops, layoutDirection = layoutDirection)
     }
 
   val unselectedSurface = MaterialTheme.colorScheme.surface
@@ -210,21 +197,3 @@ fun YawmiMetallicFilterChip(
   }
 }
 
-private fun directionalChipBrush(
-  colors: List<Color>,
-  layoutDirection: LayoutDirection,
-): Brush =
-  when (layoutDirection) {
-    LayoutDirection.Ltr ->
-      Brush.linearGradient(
-        colors = colors,
-        start = Offset(0f, 0f),
-        end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
-      )
-    LayoutDirection.Rtl ->
-      Brush.linearGradient(
-        colors = colors,
-        start = Offset(Float.POSITIVE_INFINITY, 0f),
-        end = Offset(0f, Float.POSITIVE_INFINITY),
-      )
-  }

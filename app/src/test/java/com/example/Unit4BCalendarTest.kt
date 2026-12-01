@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -415,24 +417,30 @@ class Unit4BCalendarTest {
     composeTestRule.setContent {
       ProvideYawmiLocale(language = AppLanguage.ARABIC) {
         YawmiTheme(themeMode = AppThemeMode.DARK) {
-          CalendarScreen(
-            language = AppLanguage.ARABIC,
-            taskRepository = container.taskRepository,
-            taskUseCases = taskUseCases,
-            categoryUseCases = categoryUseCases,
-            localClock = clock,
-            onOpenTaskDetail = {},
-          )
+          Box(modifier = Modifier.size(width = 412.dp, height = 960.dp)) {
+            CalendarScreen(
+              language = AppLanguage.ARABIC,
+              taskRepository = container.taskRepository,
+              taskUseCases = taskUseCases,
+              categoryUseCases = categoryUseCases,
+              localClock = clock,
+              onOpenTaskDetail = {},
+            )
+          }
         }
       }
     }
 
     // Selected date 2026-11-25 is empty -> verify 24k CTA button and 58dp circular FAB
     waitUntilWithIdle {
-      composeTestRule.onAllNodesWithTag("calendar_empty_add_btn").fetchSemanticsNodes().isNotEmpty()
+      composeTestRule.onAllNodesWithTag("calendar_month_grid").fetchSemanticsNodes().isNotEmpty()
     }
     composeTestRule
+      .onNodeWithTag("calendar_scroll_list")
+      .performScrollToNode(hasTestTag("calendar_agenda_empty"))
+    composeTestRule
       .onNodeWithTag("calendar_empty_add_btn")
+      .performScrollTo()
       .assertIsDisplayed()
       .assertHeightIsAtLeast(48.dp)
     composeTestRule
@@ -442,11 +450,23 @@ class Unit4BCalendarTest {
       .assertHeightIsAtLeast(58.dp)
 
     // Switch to 2026-11-26 -> verify HIGH & MEDIUM priority metallic cards render cleanly
+    composeTestRule
+      .onNodeWithTag("calendar_scroll_list")
+      .performScrollToNode(hasTestTag("calendar_month_grid"))
     composeTestRule.onNodeWithTag("calendar_day_2026-11-26").performClick()
     waitUntilWithIdle {
-      composeTestRule.onAllNodesWithTag("task_item_${highTask.id}").fetchSemanticsNodes().isNotEmpty()
+      runCatching {
+        composeTestRule.onNodeWithTag("calendar_agenda_count").assertTextEquals("2")
+        true
+      }.getOrDefault(false)
     }
+    composeTestRule
+      .onNodeWithTag("calendar_scroll_list")
+      .performScrollToNode(hasTestTag("task_item_${highTask.id}"))
     composeTestRule.onNodeWithTag("task_item_${highTask.id}").assertIsDisplayed()
+    composeTestRule
+      .onNodeWithTag("calendar_scroll_list")
+      .performScrollToNode(hasTestTag("task_item_${mediumTask.id}"))
     composeTestRule.onNodeWithTag("task_item_${mediumTask.id}").assertIsDisplayed()
   }
 

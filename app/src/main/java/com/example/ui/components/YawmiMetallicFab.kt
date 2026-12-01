@@ -38,8 +38,16 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.ui.theme.GOLD_BRIGHT
 import com.example.ui.theme.GOLD_CHAMPAGNE
-import com.example.ui.theme.GOLD_DEEP
+import com.example.ui.theme.Gold24kDeepShadow
+import com.example.ui.theme.Gold24kFoldCrestTip
+import com.example.ui.theme.Gold24kGlintCore
+import com.example.ui.theme.Gold24kInnerHighlight
+import com.example.ui.theme.Gold24kPolished
+import com.example.ui.theme.Gold24kSpecularStreak
+import com.example.ui.theme.Gold24kSweepGlow
+import com.example.ui.theme.Gold24kTopRibbon
 import com.example.ui.theme.LocalYawmiMetallicPalette
+import com.example.ui.theme.YawmiGold24kStops
 
 /**
  * Shared Metallic Gold Floating Action Button featuring the calibrated 24k polished metallic gold
@@ -101,23 +109,13 @@ fun YawmiMetallicFab(
           val foilBaseBrush =
             if (isPressed) {
               Brush.linearGradient(
-                0.00f to Color(0xFF7B5412),
-                0.18f to Color(0xFF9E6F1A),
-                0.42f to GOLD_DEEP,
-                0.68f to Color(0xFFC9982C),
-                0.88f to Color(0xFFEBC14A),
-                1.00f to Color(0xFF7B5412),
+                colorStops = YawmiGold24kStops.FabPressedFoilColorStops,
                 start = Offset(startX, height * 0.92f),
                 end = Offset(endX, height * 0.08f),
               )
             } else {
               Brush.linearGradient(
-                0.00f to Color(0xFF8B5F14),
-                0.15f to GOLD_DEEP,
-                0.35f to Color(0xFFC9982C),
-                0.56f to Color(0xFFF0C64C),
-                0.78f to Color(0xFFF7E292),
-                1.00f to Color(0xFF9E6F1A),
+                colorStops = YawmiGold24kStops.FabNormalFoilColorStops,
                 start = Offset(startX, height * 0.92f),
                 end = Offset(endX, height * 0.08f),
               )
@@ -129,8 +127,8 @@ fun YawmiMetallicFab(
             Offset(if (isRtl) width * 0.24f else width * 0.76f, height * 0.24f)
           val sweepGlowBrush =
             Brush.radialGradient(
-              0.00f to Color(0xFFFFF4C8).copy(alpha = (if (palette.isDark) 0.30f else 0.22f) * glowFactor),
-              0.45f to Color(0xFFF0C64C).copy(alpha = (if (palette.isDark) 0.18f else 0.12f) * glowFactor),
+              0.00f to Gold24kSweepGlow.copy(alpha = (if (palette.isDark) 0.30f else 0.22f) * glowFactor),
+              0.45f to Gold24kPolished.copy(alpha = (if (palette.isDark) 0.18f else 0.12f) * glowFactor),
               1.00f to Color.Transparent,
               center = sweepGlowCenter,
               radius = width * 0.68f,
@@ -153,7 +151,7 @@ fun YawmiMetallicFab(
             }
           val topRibbonBrush =
             Brush.linearGradient(
-              0.00f to Color(0xFFFFF4C4).copy(alpha = (if (palette.isDark) 0.24f else 0.18f) * glowFactor),
+              0.00f to Gold24kTopRibbon.copy(alpha = (if (palette.isDark) 0.24f else 0.18f) * glowFactor),
               0.60f to GOLD_BRIGHT.copy(alpha = 0.10f * glowFactor),
               1.00f to Color.Transparent,
               start = Offset(if (isRtl) width * 0.2f else width * 0.8f, 0f),
@@ -177,14 +175,14 @@ fun YawmiMetallicFab(
           val foldCrestBrush =
             Brush.linearGradient(
               0.00f to Color.Transparent,
-              0.50f to Color(0xFFF0C64C).copy(alpha = 0.22f * glowFactor),
-              1.00f to Color(0xFFFFF3BE).copy(alpha = 0.30f * glowFactor),
+              0.50f to Gold24kPolished.copy(alpha = 0.22f * glowFactor),
+              1.00f to Gold24kFoldCrestTip.copy(alpha = 0.30f * glowFactor),
               start = Offset(width * 0.40f, height),
               end = Offset(startX, height * 0.62f),
             )
 
           // 4. Sharp diagonal reflective streaks + subtle antique-gold relief shadow
-          val streakColor = Color(0xFFFFF5CC)
+          val streakColor = Gold24kSpecularStreak
           val streakStart1 = Offset(if (isRtl) width * 0.14f else width * 0.86f, height * 0.26f)
           val streakEnd1 = Offset(if (isRtl) width * 0.58f else width * 0.42f, height * 0.06f)
           val streakBrush1 =
@@ -212,17 +210,13 @@ fun YawmiMetallicFab(
           // 5. Opaque multi-layered beveled metallic rims
           val outerDropLipBrush =
             Brush.verticalGradient(
-              colors = listOf(Color(0xFF9E6F1A), Color(0xFF63410B)),
+              colors = YawmiGold24kStops.OuterDropLipColors,
               startY = 0f,
               endY = height,
             )
           val primaryRimBrush =
             Brush.linearGradient(
-              0.00f to Color(0xFFFFF4C2),
-              0.24f to Color(0xFFF0C64C),
-              0.52f to Color(0xFF8F6216),
-              0.78f to Color(0xFFC9982C),
-              1.00f to Color(0xFFF7E292),
+              colorStops = YawmiGold24kStops.PrimaryRimColorStops,
               start = Offset(startX, 0f),
               end = Offset(endX, height),
             )
@@ -230,7 +224,7 @@ fun YawmiMetallicFab(
             Brush.verticalGradient(
               colors =
                 listOf(
-                  Color(0xFFFFF7D4).copy(alpha = (if (palette.isDark) 0.48f else 0.38f) * glowFactor),
+                  Gold24kInnerHighlight.copy(alpha = (if (palette.isDark) 0.48f else 0.38f) * glowFactor),
                   GOLD_CHAMPAGNE.copy(alpha = 0.12f * glowFactor),
                   Color.Transparent,
                 ),
@@ -242,7 +236,7 @@ fun YawmiMetallicFab(
               colors =
                 listOf(
                   Color.Transparent,
-                  Color(0xFF7B5412).copy(alpha = if (palette.isDark) 0.48f else 0.36f),
+                  Gold24kDeepShadow.copy(alpha = if (palette.isDark) 0.48f else 0.36f),
                 ),
               startY = height * 0.56f,
               endY = height,
@@ -267,7 +261,7 @@ fun YawmiMetallicFab(
                 drawPath(path = topRibbonPath, brush = topRibbonBrush)
                 drawPath(path = foldCrestPath, brush = foldCrestBrush)
                 drawLine(
-                  color = Color(0xFF7B5412).copy(alpha = 0.25f),
+                  color = Gold24kDeepShadow.copy(alpha = 0.25f),
                   start = streakStart1 + Offset(0f, 1.5.dp.toPx()),
                   end = streakEnd1 + Offset(0f, 1.5.dp.toPx()),
                   strokeWidth = 1.dp.toPx(),
@@ -296,14 +290,14 @@ fun YawmiMetallicFab(
               drawFabPinpointGlint(
                 center = topRimGlintCenter,
                 radius = 10.dp.toPx(),
-                coreColor = Color(0xFFFFFDF0),
+                coreColor = Gold24kGlintCore,
                 intensity = (if (palette.isDark) 0.86f else 0.68f) * glowFactor,
                 crossArmPx = 3.8.dp.toPx(),
               )
               drawFabPinpointGlint(
                 center = bottomRimGlintCenter,
                 radius = 7.5.dp.toPx(),
-                coreColor = Color(0xFFFFFDF0),
+                coreColor = Gold24kGlintCore,
                 intensity = (if (palette.isDark) 0.62f else 0.48f) * glowFactor,
                 crossArmPx = 2.6.dp.toPx(),
               )

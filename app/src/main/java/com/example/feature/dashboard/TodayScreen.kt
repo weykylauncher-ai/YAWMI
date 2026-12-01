@@ -105,17 +105,59 @@ import com.example.ui.components.YawmiMetallicFab
 import com.example.ui.components.YawmiMetallicProgressRing
 import com.example.ui.components.metallicRimBorder
 import com.example.ui.theme.DarkBorderGoldSubtle
+import com.example.ui.theme.DarkChamferBottom
+import com.example.ui.theme.DarkChamferTop
+import com.example.ui.theme.DarkLiveStatusPillBg
+import com.example.ui.theme.DarkMedallionBezelShadowUpper
+import com.example.ui.theme.DarkMedallionInnerShadow
+import com.example.ui.theme.DarkMedallionShadowTint
+import com.example.ui.theme.DarkMedallionWellCenter
+import com.example.ui.theme.DarkMedallionWellEdge
+import com.example.ui.theme.DarkMedallionWellMid
+import com.example.ui.theme.DarkObsidianStandard1
 import com.example.ui.theme.DarkPrimaryContainer
+import com.example.ui.theme.DarkProgressArcBrightCrest
+import com.example.ui.theme.DarkProgressArcBronzeShadow
+import com.example.ui.theme.DarkProgressArcChamferBottom
+import com.example.ui.theme.DarkProgressArcChamferTop
+import com.example.ui.theme.DarkProgressArcInnerShadow
+import com.example.ui.theme.DarkProgressArcMidShadow
+import com.example.ui.theme.DarkProgressArcUpperCrest
+import com.example.ui.theme.DarkScreenBackdrop
+import com.example.ui.theme.DarkSurfaceLowest
 import com.example.ui.theme.GOLD_ANTIQUE
 import com.example.ui.theme.GOLD_BASE
 import com.example.ui.theme.GOLD_BRIGHT
 import com.example.ui.theme.GOLD_CHAMPAGNE
 import com.example.ui.theme.GOLD_DEEP
 import com.example.ui.theme.GOLD_INK
+import com.example.ui.theme.Gold24kAntique
+import com.example.ui.theme.Gold24kDeepShadow
+import com.example.ui.theme.Gold24kFoldCrestStroke
+import com.example.ui.theme.Gold24kFoldCrestTip
+import com.example.ui.theme.Gold24kGlintCore
+import com.example.ui.theme.Gold24kGlintCoreBright
+import com.example.ui.theme.Gold24kInnerHighlight
+import com.example.ui.theme.Gold24kPolished
+import com.example.ui.theme.Gold24kRich
+import com.example.ui.theme.Gold24kSpecularStreak
+import com.example.ui.theme.Gold24kSweepGlow
+import com.example.ui.theme.Gold24kTopRibbon
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LightBorderGoldSubtle
+import com.example.ui.theme.LightIvoryStandard1
+import com.example.ui.theme.LightMedallionWellCenter
+import com.example.ui.theme.LightMedallionWellEdge
 import com.example.ui.theme.LocalYawmiMetallicPalette
 import com.example.ui.theme.LocalYawmiSemanticColors
+import com.example.ui.theme.MedallionBezelHighlight
+import com.example.ui.theme.ProgressArcSpecularPrimary
+import com.example.ui.theme.ProgressArcSpecularSecondary
+import com.example.ui.theme.TodayDarkDateInk
+import com.example.ui.theme.TodayDarkFoilBodyInk
+import com.example.ui.theme.TodayDarkSubtitleInk
+import com.example.ui.theme.YawmiGold24kStops
+import com.example.ui.theme.YawmiOpaqueSurfaceTokens
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -200,7 +242,7 @@ fun TodayScreen(
     }
 
   val screenBackgroundColor =
-    if (palette.isDark) Color(0xFF0D0B08) else MaterialTheme.colorScheme.background
+    if (palette.isDark) DarkScreenBackdrop else MaterialTheme.colorScheme.background
 
   Box(
     modifier =
@@ -225,7 +267,7 @@ fun TodayScreen(
           Text(
             text = uiState.todayDate.formatLocalizedHeader(language),
             style = MaterialTheme.typography.labelLarge,
-            color = if (palette.isDark) Color(0xFFCFC8B8) else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (palette.isDark) TodayDarkDateInk else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("today_date_label"),
           )
           Text(
@@ -237,7 +279,7 @@ fun TodayScreen(
           Text(
             text = stringResource(R.string.today_summary_subtitle),
             style = MaterialTheme.typography.bodyMedium,
-            color = if (palette.isDark) Color(0xFFD8D2C5) else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (palette.isDark) TodayDarkSubtitleInk else MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
       }
@@ -354,7 +396,7 @@ fun TodayScreen(
 
 @Composable
 private fun TodayLiveStatusPill(isDark: Boolean) {
-  val pillColor = if (isDark) Color(0xFF231B0B) else MaterialTheme.colorScheme.primaryContainer
+  val pillColor = if (isDark) DarkLiveStatusPillBg else MaterialTheme.colorScheme.primaryContainer
   val iconTint = if (isDark) GOLD_CHAMPAGNE else MaterialTheme.colorScheme.primary
   val textTint = if (isDark) GOLD_CHAMPAGNE else MaterialTheme.colorScheme.onPrimaryContainer
 
@@ -400,7 +442,7 @@ private fun DailyProgressCard(
       }
     }
   val percentInt = (sanitizedRatio * 100f).toInt()
-  val ringDiscColor = if (palette.isDark) Color(0xFF0C0C0C) else DarkPrimaryContainer
+  val ringDiscColor = if (palette.isDark) DarkSurfaceLowest else DarkPrimaryContainer
   val ringTrackColor =
     if (palette.isDark) {
       DarkBorderGoldSubtle
@@ -448,12 +490,7 @@ private fun DailyProgressCard(
             // Bright polished gold (#F0C64C) -> Champagne highlight (#F7E292) -> Deep gold (#8F6216)
             val foilBaseBrush =
               Brush.linearGradient(
-                0.00f to Color(0xFF7B5412),
-                0.15f to Color(0xFF9E6F1A),
-                0.34f to Color(0xFFC9982C),
-                0.56f to Color(0xFFF0C64C),
-                0.76f to Color(0xFFF7E292),
-                1.00f to Color(0xFF8F6216),
+                *YawmiGold24kStops.HeroFoilColorStops,
                 start = Offset(ringSideEndX, height * 0.90f),
                 end = Offset(textSideStartX, height * 0.05f),
               )
@@ -461,9 +498,9 @@ private fun DailyProgressCard(
             // 2. Separate directional reflection pool behind medallion side (controlled alpha, never washes out base)
             val medallionSweepGlow =
               Brush.radialGradient(
-                0.00f to Color(0xFFFFF4C8).copy(alpha = if (palette.isDark) 0.28f else 0.20f),
-                0.42f to Color(0xFFF0C64C).copy(alpha = if (palette.isDark) 0.20f else 0.14f),
-                0.78f to Color(0xFFC9982C).copy(alpha = if (palette.isDark) 0.08f else 0.06f),
+                0.00f to Gold24kSweepGlow.copy(alpha = if (palette.isDark) 0.28f else 0.20f),
+                0.42f to Gold24kPolished.copy(alpha = if (palette.isDark) 0.20f else 0.14f),
+                0.78f to Gold24kRich.copy(alpha = if (palette.isDark) 0.08f else 0.06f),
                 1.00f to Color.Transparent,
                 center = Offset(ringCenterX + (if (isRtl) width * 0.08f else -width * 0.08f), height * 0.28f),
                 radius = width * 0.54f,
@@ -500,7 +537,7 @@ private fun DailyProgressCard(
               }
             val topRibbonBrush =
               Brush.linearGradient(
-                0.00f to Color(0xFFFFF4C4).copy(alpha = if (palette.isDark) 0.20f else 0.15f),
+                0.00f to Gold24kTopRibbon.copy(alpha = if (palette.isDark) 0.20f else 0.15f),
                 0.55f to GOLD_BRIGHT.copy(alpha = if (palette.isDark) 0.12f else 0.08f),
                 1.00f to Color.Transparent,
                 start = Offset(ringCenterX, 0f),
@@ -594,8 +631,8 @@ private fun DailyProgressCard(
               Brush.verticalGradient(
                 colors =
                   listOf(
-                    Color(0xFF7B5412).copy(alpha = if (palette.isDark) 0.24f else 0.18f),
-                    Color(0xFF9E6F1A).copy(alpha = if (palette.isDark) 0.20f else 0.14f),
+                    Gold24kDeepShadow.copy(alpha = if (palette.isDark) 0.24f else 0.18f),
+                    Gold24kAntique.copy(alpha = if (palette.isDark) 0.20f else 0.14f),
                   ),
                 startY = height * 0.56f,
                 endY = height,
@@ -603,8 +640,8 @@ private fun DailyProgressCard(
             val foldCrestBrush =
               Brush.linearGradient(
                 0.00f to Color.Transparent,
-                0.45f to Color(0xFFF0C64C).copy(alpha = if (palette.isDark) 0.26f else 0.20f),
-                1.00f to Color(0xFFFFF3BE).copy(alpha = if (palette.isDark) 0.34f else 0.26f),
+                0.45f to Gold24kPolished.copy(alpha = if (palette.isDark) 0.26f else 0.20f),
+                1.00f to Gold24kFoldCrestTip.copy(alpha = if (palette.isDark) 0.34f else 0.26f),
                 start = Offset(width * 0.35f, height),
                 end = Offset(textSideStartX, height * 0.64f),
               )
@@ -612,15 +649,15 @@ private fun DailyProgressCard(
               Brush.linearGradient(
                 0.00f to Color.Transparent,
                 0.42f to GOLD_BRIGHT.copy(alpha = if (palette.isDark) 0.42f else 0.34f),
-                0.85f to Color(0xFFFFF8D8).copy(alpha = if (palette.isDark) 0.64f else 0.50f),
+                0.85f to Gold24kFoldCrestStroke.copy(alpha = if (palette.isDark) 0.64f else 0.50f),
                 1.00f to Color.Transparent,
                 start = Offset(width * 0.25f, height),
                 end = Offset(textSideStartX, height * 0.65f),
               )
 
             // 5. Sharp diagonal reflective streaks + subtle antique-gold relief shadow
-            val streakColor = Color(0xFFFFF5CC)
-            val streakShadowColor = Color(0xFF7B5412)
+            val streakColor = Gold24kSpecularStreak
+            val streakShadowColor = Gold24kDeepShadow
             val streakStart1 =
               Offset(if (isRtl) width * 0.08f else width * 0.92f, height * 0.18f)
             val streakEnd1 =
@@ -666,21 +703,13 @@ private fun DailyProgressCard(
             // 6. Opaque multi-layered beveled metallic edges (alpha = 1.0f on outer & primary rims prevents bleed-through)
             val outerDropLipBrush =
               Brush.verticalGradient(
-                colors =
-                  listOf(
-                    Color(0xFF9E6F1A),
-                    Color(0xFF63410B),
-                  ),
+                colors = YawmiGold24kStops.OuterDropLipColors,
                 startY = 0f,
                 endY = height,
               )
             val primaryRimBrush =
               Brush.linearGradient(
-                0.00f to Color(0xFFFFF4C2),
-                0.24f to Color(0xFFF0C64C),
-                0.52f to Color(0xFF8F6216),
-                0.78f to Color(0xFFC9982C),
-                1.00f to Color(0xFFF7E292),
+                *YawmiGold24kStops.PrimaryRimColorStops,
                 start = Offset(ringSideEndX, 0f),
                 end = Offset(textSideStartX, height),
               )
@@ -688,7 +717,7 @@ private fun DailyProgressCard(
               Brush.verticalGradient(
                 colors =
                   listOf(
-                    Color(0xFFFFF7D4).copy(alpha = if (palette.isDark) 0.48f else 0.36f),
+                    Gold24kInnerHighlight.copy(alpha = if (palette.isDark) 0.48f else 0.36f),
                     GOLD_CHAMPAGNE.copy(alpha = if (palette.isDark) 0.14f else 0.10f),
                     Color.Transparent,
                   ),
@@ -700,7 +729,7 @@ private fun DailyProgressCard(
                 colors =
                   listOf(
                     Color.Transparent,
-                    Color(0xFF7B5412).copy(alpha = if (palette.isDark) 0.48f else 0.36f),
+                    Gold24kDeepShadow.copy(alpha = if (palette.isDark) 0.48f else 0.36f),
                   ),
                 startY = height * 0.55f,
                 endY = height,
@@ -734,7 +763,7 @@ private fun DailyProgressCard(
               Offset(if (isRtl) width - 12.dp.toPx() else 12.dp.toPx(), 5.dp.toPx())
             val glintRadiusLg = 14.dp.toPx()
             val glintRadiusSm = 10.dp.toPx()
-            val glintColorCore = Color(0xFFFFFDF0)
+            val glintColorCore = Gold24kGlintCore
 
             onDrawBehind {
               clipPath(cardClipPath) {
@@ -831,7 +860,7 @@ private fun DailyProgressCard(
                 stringResource(R.string.today_progress_summary, metrics.completedCount, metrics.totalCount)
               },
             style = MaterialTheme.typography.bodyMedium,
-            color = Color(0xFF2A1E08),
+            color = TodayDarkFoilBodyInk,
             modifier = Modifier.testTag("today_progress_summary"),
           )
         }
@@ -847,7 +876,7 @@ private fun DailyProgressCard(
                   colors =
                     listOf(
                       Color.Transparent,
-                      Color(0xFF7B5412).copy(alpha = 0.55f),
+                      Gold24kDeepShadow.copy(alpha = 0.55f),
                       Color.Transparent,
                     )
                 )
@@ -864,7 +893,7 @@ private fun DailyProgressCard(
                 val contactShadowBrush =
                   Brush.radialGradient(
                     0.78f to Color.Transparent,
-                    0.88f to Color(0xFF0A0602).copy(alpha = if (palette.isDark) 0.72f else 0.28f),
+                    0.88f to DarkMedallionShadowTint.copy(alpha = if (palette.isDark) 0.72f else 0.28f),
                     1.00f to Color.Transparent,
                     center = medallionCenter,
                     radius = outerRadius * 1.18f,
@@ -872,18 +901,18 @@ private fun DailyProgressCard(
                 val discWellBrush =
                   if (palette.isDark) {
                     Brush.radialGradient(
-                      0.00f to Color(0xFF0A0805),
+                      0.00f to DarkMedallionWellCenter,
                       0.68f to ringDiscColor,
-                      0.92f to Color(0xFF1F180B),
-                      1.00f to Color(0xFF33240C),
+                      0.92f to DarkMedallionWellMid,
+                      1.00f to DarkMedallionWellEdge,
                       center = medallionCenter,
                       radius = outerRadius,
                     )
                   } else {
                     Brush.radialGradient(
-                      0.00f to Color(0xFF231C0D),
+                      0.00f to LightMedallionWellCenter,
                       0.78f to ringDiscColor,
-                      1.00f to Color(0xFF3C3017),
+                      1.00f to LightMedallionWellEdge,
                       center = medallionCenter,
                       radius = outerRadius,
                     )
@@ -891,11 +920,11 @@ private fun DailyProgressCard(
                 val bezelRimBrush =
                   Brush.sweepGradient(
                     0.00f to GOLD_BASE,
-                    0.14f to Color(0xFF5D4112),
+                    0.14f to DarkMedallionBezelShadowUpper,
                     0.28f to GOLD_BRIGHT,
-                    0.42f to Color(0xFFFFF6CA),
+                    0.42f to MedallionBezelHighlight,
                     0.56f to GOLD_DEEP,
-                    0.72f to Color(0xFF47300A),
+                    0.72f to DarkChamferBottom,
                     0.86f to GOLD_CHAMPAGNE,
                     1.00f to GOLD_BASE,
                     center = medallionCenter,
@@ -904,9 +933,9 @@ private fun DailyProgressCard(
                   Brush.verticalGradient(
                     colors =
                       listOf(
-                        Color(0xFF070502).copy(alpha = 0.75f),
+                        DarkMedallionInnerShadow.copy(alpha = 0.75f),
                         Color.Transparent,
-                        Color(0xFFFFF4C8).copy(alpha = if (palette.isDark) 0.25f else 0.18f),
+                        Gold24kSweepGlow.copy(alpha = if (palette.isDark) 0.25f else 0.18f),
                       ),
                     startY = medallionCenter.y - outerRadius,
                     endY = medallionCenter.y + outerRadius,
@@ -943,7 +972,7 @@ private fun DailyProgressCard(
                   drawPinpointGlint(
                     center = topMedallionGlint,
                     radius = glintRadius,
-                    coreColor = Color(0xFFFFFDF0),
+                    coreColor = Gold24kGlintCore,
                     intensity = if (palette.isDark) 0.85f else 0.65f,
                     crossArmPx = 3.5.dp.toPx(),
                   )
@@ -996,34 +1025,34 @@ private fun DailyProgressCard(
                     Brush.verticalGradient(
                       colors =
                         listOf(
-                          Color(0xFF563B0E).copy(alpha = 0.78f),
-                          Color(0xFF281A05).copy(alpha = 0.92f),
+                          DarkProgressArcChamferTop.copy(alpha = 0.78f),
+                          DarkProgressArcChamferBottom.copy(alpha = 0.92f),
                         ),
                       startY = arcTopLeft.y,
                       endY = arcTopLeft.y + arcSize.height,
                     )
                   val cylindricalSweepGoldBrush =
                     Brush.sweepGradient(
-                      0.00f to Color(0xFF8C6218),
+                      0.00f to DarkChamferTop,
                       0.11f to GOLD_BRIGHT,
-                      0.19f to Color(0xFFFFF5C6),
+                      0.19f to DarkProgressArcBrightCrest,
                       0.29f to GOLD_BASE,
-                      0.43f to Color(0xFF5E3F0E),
+                      0.43f to DarkProgressArcMidShadow,
                       0.56f to GOLD_DEEP,
-                      0.68f to Color(0xFFFFF6CE),
+                      0.68f to DarkProgressArcUpperCrest,
                       0.78f to GOLD_BRIGHT,
-                      0.89f to Color(0xFF6B4811),
-                      1.00f to Color(0xFF8C6218),
+                      0.89f to DarkProgressArcBronzeShadow,
+                      1.00f to DarkChamferTop,
                       center = ringCenter,
                     )
                   val specularRidgeBrush =
                     Brush.sweepGradient(
                       0.00f to Color.Transparent,
                       0.14f to GOLD_CHAMPAGNE.copy(alpha = 0.55f),
-                      0.21f to Color(0xFFFFFBE5).copy(alpha = 0.92f),
+                      0.21f to ProgressArcSpecularPrimary.copy(alpha = 0.92f),
                       0.29f to Color.Transparent,
                       0.62f to Color.Transparent,
-                      0.69f to Color(0xFFFFFAE0).copy(alpha = 0.96f),
+                      0.69f to ProgressArcSpecularSecondary.copy(alpha = 0.96f),
                       0.77f to GOLD_CHAMPAGNE.copy(alpha = 0.60f),
                       0.85f to Color.Transparent,
                       1.00f to Color.Transparent,
@@ -1063,7 +1092,7 @@ private fun DailyProgressCard(
                         style = specularFilamentStroke,
                       )
                       drawArc(
-                        color = Color(0xFF2B1C05).copy(alpha = 0.65f),
+                        color = DarkProgressArcInnerShadow.copy(alpha = 0.65f),
                         startAngle = -90f,
                         sweepAngle = sweepAngle,
                         useCenter = false,
@@ -1075,7 +1104,7 @@ private fun DailyProgressCard(
                         drawPinpointGlint(
                           center = ringCrestGlintCenter,
                           radius = ringGlintRadius,
-                          coreColor = Color(0xFFFFFDF2),
+                          coreColor = Gold24kGlintCoreBright,
                           intensity = if (palette.isDark) 0.92f else 0.78f,
                           crossArmPx = 3.2.dp.toPx(),
                         )
@@ -1199,19 +1228,13 @@ private fun MetricChipCard(
             val baseBrush =
               if (palette.isDark) {
                 Brush.linearGradient(
-                  0.00f to Color(0xFF1F190F),
-                  0.42f to Color(0xFF15120B),
-                  0.78f to Color(0xFF0E0C08),
-                  1.00f to Color(0xFF19140C),
+                  *YawmiOpaqueSurfaceTokens.DarkMetricBaseStops,
                   start = Offset(startX, 0f),
                   end = Offset(endX, height),
                 )
               } else {
                 Brush.linearGradient(
-                  0.00f to Color(0xFFFCF8EE),
-                  0.45f to Color(0xFFF6EFE0),
-                  0.82f to Color(0xFFEEE6D4),
-                  1.00f to Color(0xFFF8F3E7),
+                  *YawmiOpaqueSurfaceTokens.LightMetricBaseStops,
                   start = Offset(startX, 0f),
                   end = Offset(endX, height),
                 )
@@ -1236,7 +1259,7 @@ private fun MetricChipCard(
             val streakBrush =
               Brush.linearGradient(
                 0.00f to Color.Transparent,
-                0.48f to Color(0xFFFFF5CC).copy(alpha = streakAlpha),
+                0.48f to Gold24kSpecularStreak.copy(alpha = streakAlpha),
                 0.82f to GOLD_CHAMPAGNE.copy(alpha = streakAlpha * 0.75f),
                 1.00f to Color.Transparent,
                 start = streakStart,
@@ -1248,20 +1271,16 @@ private fun MetricChipCard(
               Brush.verticalGradient(
                 colors =
                   if (palette.isDark) {
-                    listOf(Color(0xFF8C6218), Color(0xFF47300A))
+                    YawmiOpaqueSurfaceTokens.DarkOuterChamferColors
                   } else {
-                    listOf(Color(0xFFB58628), Color(0xFF704D12))
+                    YawmiOpaqueSurfaceTokens.LightOuterChamferColors
                   },
                 startY = 0f,
                 endY = height,
               )
             val primaryRimBrush =
               Brush.linearGradient(
-                0.00f to Color(0xFFFFF5C4),
-                0.24f to Color(0xFFEBC14A),
-                0.52f to Color(0xFF936617),
-                0.78f to Color(0xFFCE9E30),
-                1.00f to Color(0xFFF4DC86),
+                *YawmiOpaqueSurfaceTokens.BevelPrimaryRimStops,
                 start = Offset(startX, 0f),
                 end = Offset(endX, height),
               )
@@ -1284,7 +1303,7 @@ private fun MetricChipCard(
               Brush.verticalGradient(
                 colors =
                   listOf(
-                    Color(0xFFFFF7D4).copy(alpha = if (palette.isDark) 0.34f else 0.40f),
+                    Gold24kInnerHighlight.copy(alpha = if (palette.isDark) 0.34f else 0.40f),
                     GOLD_CHAMPAGNE.copy(alpha = 0.08f),
                     Color.Transparent,
                   ),
@@ -1324,7 +1343,7 @@ private fun MetricChipCard(
               drawPinpointGlint(
                 center = cornerGlintCenter,
                 radius = 8.5.dp.toPx(),
-                coreColor = Color(0xFFFFFDF0),
+                coreColor = Gold24kGlintCore,
                 intensity = if (palette.isDark) 0.56f else 0.42f,
                 crossArmPx = 2.8.dp.toPx(),
               )
@@ -1437,45 +1456,25 @@ private fun YawmiMetallicSectionCard(
             // stepped down by tier below DailyProgressCard.
             val baseBrush =
               if (palette.isDark) {
-                if (isPriority) {
-                  Brush.linearGradient(
-                    0.00f to Color(0xFF231B0F),
-                    0.35f to Color(0xFF18130B),
-                    0.72f to Color(0xFF110D08),
-                    1.00f to Color(0xFF1C160B),
-                    start = Offset(startX, 0f),
-                    end = Offset(endX, height),
-                  )
-                } else {
-                  Brush.linearGradient(
-                    0.00f to Color(0xFF1A150E),
-                    0.38f to Color(0xFF13100B),
-                    0.75f to Color(0xFF0D0B08),
-                    1.00f to Color(0xFF15120C),
-                    start = Offset(startX, 0f),
-                    end = Offset(endX, height),
-                  )
-                }
+                Brush.linearGradient(
+                  *(if (isPriority) {
+                    YawmiOpaqueSurfaceTokens.DarkProminentBaseStops
+                  } else {
+                    YawmiOpaqueSurfaceTokens.DarkStandardBaseStops
+                  }),
+                  start = Offset(startX, 0f),
+                  end = Offset(endX, height),
+                )
               } else {
-                if (isPriority) {
-                  Brush.linearGradient(
-                    0.00f to Color(0xFFFCF7EB),
-                    0.42f to Color(0xFFF5ECD7),
-                    0.78f to Color(0xFFEDE2C7),
-                    1.00f to Color(0xFFF7F0DF),
-                    start = Offset(startX, 0f),
-                    end = Offset(endX, height),
-                  )
-                } else {
-                  Brush.linearGradient(
-                    0.00f to Color(0xFFFCF9F2),
-                    0.45f to Color(0xFFF6F1E5),
-                    0.80f to Color(0xFFEEE8D9),
-                    1.00f to Color(0xFFF8F4EA),
-                    start = Offset(startX, 0f),
-                    end = Offset(endX, height),
-                  )
-                }
+                Brush.linearGradient(
+                  *(if (isPriority) {
+                    YawmiOpaqueSurfaceTokens.LightProminentBaseStops
+                  } else {
+                    YawmiOpaqueSurfaceTokens.LightStandardBaseStops
+                  }),
+                  start = Offset(startX, 0f),
+                  end = Offset(endX, height),
+                )
               }
 
             // 2. Soft corner radial sheen & delicate brushed metallic streaks (subtler than hero card)
@@ -1507,7 +1506,7 @@ private fun YawmiMetallicSectionCard(
             val streakBrush =
               Brush.linearGradient(
                 0.00f to Color.Transparent,
-                0.45f to Color(0xFFFFF5CC).copy(alpha = streakAlpha),
+                0.45f to Gold24kSpecularStreak.copy(alpha = streakAlpha),
                 0.78f to GOLD_CHAMPAGNE.copy(alpha = streakAlpha * 0.75f),
                 1.00f to Color.Transparent,
                 start = streakStart,
@@ -1566,35 +1565,23 @@ private fun YawmiMetallicSectionCard(
               Brush.verticalGradient(
                 colors =
                   if (palette.isDark) {
-                    listOf(Color(0xFF8C6218), Color(0xFF47300A))
+                    YawmiOpaqueSurfaceTokens.DarkOuterChamferColors
                   } else {
-                    listOf(Color(0xFFB58628), Color(0xFF704D12))
+                    YawmiOpaqueSurfaceTokens.LightOuterChamferColors
                   },
                 startY = 0f,
                 endY = height,
               )
             val primaryRimBrush =
-              if (isPriority) {
-                Brush.linearGradient(
-                  0.00f to Color(0xFFFFF6CC),
-                  0.22f to Color(0xFFF0C64C),
-                  0.50f to Color(0xFF9E6F1A),
-                  0.76f to Color(0xFFD4AF37),
-                  1.00f to Color(0xFFFFF2B8),
-                  start = Offset(startX, 0f),
-                  end = Offset(endX, height),
-                )
-              } else {
-                Brush.linearGradient(
-                  0.00f to Color(0xFFF8E69E),
-                  0.26f to Color(0xFFD8AE42),
-                  0.54f to Color(0xFF875E18),
-                  0.80f to Color(0xFFC2952C),
-                  1.00f to Color(0xFFEDD178),
-                  start = Offset(startX, 0f),
-                  end = Offset(endX, height),
-                )
-              }
+              Brush.linearGradient(
+                *(if (isPriority) {
+                  YawmiOpaqueSurfaceTokens.ProminentPrimaryRimStops
+                } else {
+                  YawmiOpaqueSurfaceTokens.StandardPrimaryRimStops
+                }),
+                start = Offset(startX, 0f),
+                end = Offset(endX, height),
+              )
 
             val insetPx = 1.2.dp.toPx()
             val innerCornerPx = (cornerRadiusPx - insetPx).coerceAtLeast(1f)
@@ -1614,7 +1601,7 @@ private fun YawmiMetallicSectionCard(
               Brush.verticalGradient(
                 colors =
                   listOf(
-                    Color(0xFFFFF7D4).copy(
+                    Gold24kInnerHighlight.copy(
                       alpha =
                         if (palette.isDark) {
                           if (isPriority) 0.40f else 0.24f
@@ -1649,7 +1636,7 @@ private fun YawmiMetallicSectionCard(
               Offset(if (isRtl) 10.dp.toPx() else width - 10.dp.toPx(), 4.dp.toPx())
             val secondaryGlintCenter =
               Offset(if (isRtl) width - 12.dp.toPx() else 12.dp.toPx(), height - 4.dp.toPx())
-            val glintColorCore = Color(0xFFFFFDF0)
+            val glintColorCore = Gold24kGlintCore
 
             onDrawBehind {
               clipPath(cardClipPath) {
@@ -1824,8 +1811,8 @@ private fun UpcomingScheduleSectionCard(
                     .size(18.dp)
                     .clip(CircleShape)
                     .background(
-                      if (palette.isDark) Color(0xFF13100B)
-                      else Color(0xFFF6F1E5)
+                      if (palette.isDark) DarkObsidianStandard1
+                      else LightIvoryStandard1
                     )
                     .border(1.dp, iconTint, CircleShape),
               ) {

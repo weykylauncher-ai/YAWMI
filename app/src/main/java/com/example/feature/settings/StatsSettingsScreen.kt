@@ -58,11 +58,14 @@ import com.example.ui.components.YawmiMetallicIconBadge
 import com.example.ui.components.YawmiOpaqueCardTier
 import com.example.ui.components.yawmiOpaqueMetallicCardSurface
 import com.example.ui.components.yawmiScreenBackground
+import com.example.ui.theme.DarkGoldSubtleFrameBorder
+import com.example.ui.theme.DarkInteractiveSurface
 import com.example.ui.theme.GOLD_ANTIQUE
 import com.example.ui.theme.GOLD_BASE
 import com.example.ui.theme.GOLD_CHAMPAGNE
 import com.example.ui.theme.GOLD_INK
 import com.example.ui.theme.LIGHT_GOLD_TEXT
+import com.example.ui.theme.LightInteractiveSurface
 import com.example.ui.theme.LocalYawmiMetallicPalette
 
 @Composable
@@ -275,9 +278,9 @@ private fun ThemeOptionChip(
   val isPressed by interactionSource.collectIsPressedAsState()
   val chipShape = RoundedCornerShape(12.dp)
 
-  val unselectedBg = if (palette.isDark) Color(0xFF1A150E) else Color(0xFFFCF8EE)
+  val unselectedBg = if (palette.isDark) DarkInteractiveSurface else LightInteractiveSurface
   val unselectedBorder =
-    if (palette.isDark) Color(0xFF6B5322) else GOLD_ANTIQUE.copy(alpha = 0.35f)
+    if (palette.isDark) DarkGoldSubtleFrameBorder else GOLD_ANTIQUE.copy(alpha = 0.35f)
   val textColor = if (selected) GOLD_INK else MaterialTheme.colorScheme.onSurfaceVariant
 
   Box(

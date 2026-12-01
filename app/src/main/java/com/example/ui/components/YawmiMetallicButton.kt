@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -34,24 +33,20 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.feature.tasks.components.yawmi24kGoldFoilSurface
+import com.example.ui.theme.DarkDisabledFoilBorder
+import com.example.ui.theme.DarkDisabledFoilSurface
 import com.example.ui.theme.GOLD_ANTIQUE
 import com.example.ui.theme.GOLD_BASE
 import com.example.ui.theme.GOLD_BRIGHT
-import com.example.ui.theme.GOLD_DEEP
 import com.example.ui.theme.GOLD_INK
 import com.example.ui.theme.LocalYawmiMetallicPalette
+import com.example.ui.theme.YawmiMetallicButtonGradientTokens
+import com.example.ui.theme.directionalLinearBrush
 
 internal object YawmiMetallicButtonTokens {
-  val PressedFoilStops: List<Color> =
-    listOf(
-      GOLD_BRIGHT,
-      GOLD_BASE,
-      GOLD_BASE,
-      GOLD_DEEP,
-    )
+  val PressedFoilStops: List<Color> = YawmiMetallicButtonGradientTokens.PressedFoilStops
 }
 
 /**
@@ -297,8 +292,8 @@ fun Yawmi24kGoldCtaButton(
           } else {
             Modifier.drawWithCache {
               val outline = shape.createOutline(size, layoutDirection, this)
-              val disabledSurface = Color(0xFF2B2720)
-              val disabledBorder = Color(0xFF474137)
+              val disabledSurface = DarkDisabledFoilSurface
+              val disabledBorder = DarkDisabledFoilBorder
               onDrawBehind {
                 drawOutline(outline = outline, color = disabledSurface)
                 drawOutline(outline = outline, color = disabledBorder, style = Stroke(1.dp.toPx()))
@@ -329,21 +324,3 @@ fun Yawmi24kGoldCtaButton(
   }
 }
 
-private fun directionalLinearBrush(
-  colors: List<Color>,
-  layoutDirection: LayoutDirection,
-): Brush =
-  when (layoutDirection) {
-    LayoutDirection.Ltr ->
-      Brush.linearGradient(
-        colors = colors,
-        start = Offset(0f, 0f),
-        end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
-      )
-    LayoutDirection.Rtl ->
-      Brush.linearGradient(
-        colors = colors,
-        start = Offset(Float.POSITIVE_INFINITY, 0f),
-        end = Offset(0f, Float.POSITIVE_INFINITY),
-      )
-  }

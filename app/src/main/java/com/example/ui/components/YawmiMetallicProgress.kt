@@ -35,26 +35,17 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.GOLD_ANTIQUE
-import com.example.ui.theme.GOLD_BASE
-import com.example.ui.theme.GOLD_BRIGHT
 import com.example.ui.theme.GOLD_CHAMPAGNE
-import com.example.ui.theme.GOLD_DEEP
 import com.example.ui.theme.LocalYawmiMetallicPalette
 import com.example.ui.theme.LocalYawmiSemanticColors
+import com.example.ui.theme.YawmiMetallicProgressGradientTokens
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt
 
 internal object YawmiMetallicProgressTokens {
-  val ActiveArcStops: List<Color> =
-    listOf(
-      GOLD_CHAMPAGNE,
-      GOLD_BRIGHT,
-      GOLD_BASE,
-      GOLD_DEEP,
-      GOLD_BASE,
-    )
+  val ActiveArcStops: List<Color> = YawmiMetallicProgressGradientTokens.ActiveArcStops
 }
 
 internal data class ProgressRingDrawSpec(

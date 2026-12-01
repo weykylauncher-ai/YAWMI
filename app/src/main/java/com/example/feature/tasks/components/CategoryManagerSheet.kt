@@ -63,9 +63,12 @@ import com.example.ui.components.YawmiMetallicSheetDragHandle
 import com.example.ui.components.YawmiOpaqueCardTier
 import com.example.ui.components.accessibleInkOn
 import com.example.ui.components.yawmiScreenBackground
+import com.example.ui.theme.DarkCategoryIconBadgeBg
+import com.example.ui.theme.DarkScreenBackdrop
 import com.example.ui.theme.GOLD_BASE
 import com.example.ui.theme.GOLD_CHAMPAGNE
 import com.example.ui.theme.LIGHT_GOLD_TEXT
+import com.example.ui.theme.LightCategoryIconBadgeBg
 import com.example.ui.theme.LocalYawmiMetallicPalette
 import com.example.ui.theme.LocalYawmiSemanticColors
 import kotlinx.coroutines.launch
@@ -84,7 +87,7 @@ fun CategoryManagerSheet(
     else AppLanguage.ENGLISH
   val palette = LocalYawmiMetallicPalette.current
   val sheetBackgroundColor =
-    if (palette.isDark) Color(0xFF0D0B08) else MaterialTheme.colorScheme.background
+    if (palette.isDark) DarkScreenBackdrop else MaterialTheme.colorScheme.background
 
   ModalBottomSheet(
     onDismissRequest = onDismiss,
@@ -397,7 +400,7 @@ private fun CategoryManagerSheetContent(
                     Modifier.size(30.dp)
                       .clip(CircleShape)
                       .background(
-                        if (palette.isDark) Color(0xFF231D12) else Color(0xFFF6EFE0)
+                        if (palette.isDark) DarkCategoryIconBadgeBg else LightCategoryIconBadgeBg
                       )
                       .border(
                         width = 0.9.dp,

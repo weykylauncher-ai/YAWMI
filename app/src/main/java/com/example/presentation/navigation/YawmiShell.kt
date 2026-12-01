@@ -99,14 +99,28 @@ import com.example.feature.habits.HabitsGoalsScreen
 import com.example.feature.settings.StatsSettingsScreen
 import com.example.feature.tasks.TasksScreen
 import com.example.feature.tasks.detail.TaskDetailScreen
+import com.example.ui.theme.DarkNavDivider
+import com.example.ui.theme.DarkNavInactiveIcon
+import com.example.ui.theme.DarkNavInactiveText
+import com.example.ui.theme.DarkNavRailSurface
+import com.example.ui.theme.DarkScreenBackdrop
 import com.example.ui.theme.GOLD_BASE
 import com.example.ui.theme.GOLD_BRIGHT
 import com.example.ui.theme.GOLD_CHAMPAGNE
-import com.example.ui.theme.GOLD_DEEP
 import com.example.ui.theme.GOLD_INK
+import com.example.ui.theme.Gold24kDeepShadow
+import com.example.ui.theme.Gold24kFoldCrestTip
+import com.example.ui.theme.Gold24kGlintCore
+import com.example.ui.theme.Gold24kInnerHighlight
+import com.example.ui.theme.Gold24kPolished
+import com.example.ui.theme.Gold24kSpecularStreak
+import com.example.ui.theme.Gold24kSweepGlow
+import com.example.ui.theme.Gold24kTopRibbon
 import com.example.ui.theme.LightBorderGoldSubtle
 import com.example.ui.theme.LocalYawmiMetallicPalette
 import com.example.ui.theme.LocalYawmiSemanticColors
+import com.example.ui.theme.YawmiGold24kStops
+import com.example.ui.theme.YawmiOpaqueSurfaceTokens
 import kotlinx.coroutines.launch
 
 private data class TopDestination(
@@ -211,7 +225,7 @@ fun YawmiShell(
       modifier = Modifier.fillMaxSize(),
       contentWindowInsets = WindowInsets.safeDrawing,
       containerColor =
-        if (palette.isDark) Color(0xFF0D0B08) else MaterialTheme.colorScheme.background,
+        if (palette.isDark) DarkScreenBackdrop else MaterialTheme.colorScheme.background,
       snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
       bottomBar = {
         if (showTopLevelChrome && !useRail) {
@@ -227,7 +241,7 @@ fun YawmiShell(
         if (showTopLevelChrome && useRail) {
           NavigationRail(
             containerColor =
-              if (palette.isDark) Color(0xFF13100A) else MaterialTheme.colorScheme.surface
+              if (palette.isDark) DarkNavRailSurface else MaterialTheme.colorScheme.surface
           ) {
             destinations.forEach { dest ->
               val selected = dest.matches(currentDestination)
@@ -367,9 +381,9 @@ private fun YawmiMetallicBottomBar(
           val outline = dockShape.createOutline(size, layoutDirection, this)
           val bgBrush =
             if (palette.isDark) {
-              Brush.verticalGradient(colors = listOf(Color(0xFF17130C), Color(0xFF0E0C08)))
+              Brush.verticalGradient(colors = YawmiOpaqueSurfaceTokens.DarkBottomBarDockColors)
             } else {
-              Brush.verticalGradient(colors = listOf(Color.White, Color(0xFFF6F1E5)))
+              Brush.verticalGradient(colors = YawmiOpaqueSurfaceTokens.LightBottomBarDockColors)
             }
           val topRimBrush =
             if (palette.isDark) {
@@ -422,9 +436,9 @@ private fun YawmiMetallicBottomBar(
         val interactionSource = interactionSources[index]
 
         val inactiveIconTint =
-          if (palette.isDark) Color(0xFFF3EFE6) else MaterialTheme.colorScheme.onSurfaceVariant
+          if (palette.isDark) DarkNavInactiveIcon else MaterialTheme.colorScheme.onSurfaceVariant
         val inactiveTextTint =
-          if (palette.isDark) Color(0xFFDAD4C7) else MaterialTheme.colorScheme.onSurfaceVariant
+          if (palette.isDark) DarkNavInactiveText else MaterialTheme.colorScheme.onSurfaceVariant
 
         Box(
           contentAlignment = Alignment.Center,
@@ -460,12 +474,7 @@ private fun YawmiMetallicBottomBar(
                     // 1. Opaque 6-stop 24k metallic gold base matching DailyProgressCard
                     val foilBaseBrush =
                       Brush.linearGradient(
-                        0.00f to Color(0xFF8B5F14),
-                        0.15f to GOLD_DEEP,
-                        0.34f to Color(0xFFC9982C),
-                        0.56f to Color(0xFFF0C64C),
-                        0.78f to Color(0xFFF7E292),
-                        1.00f to Color(0xFF9E6F1A),
+                        colorStops = YawmiGold24kStops.InteractiveFoilColorStops,
                         start = Offset(startX, height * 0.90f),
                         end = Offset(endX, height * 0.06f),
                       )
@@ -473,8 +482,8 @@ private fun YawmiMetallicBottomBar(
                     // 2. Directional reflection pool & sculpted specular sheen
                     val sweepGlowBrush =
                       Brush.radialGradient(
-                        0.00f to Color(0xFFFFF4C8).copy(alpha = (if (palette.isDark) 0.28f else 0.20f) * glowFactor),
-                        0.45f to Color(0xFFF0C64C).copy(alpha = (if (palette.isDark) 0.18f else 0.12f) * glowFactor),
+                        0.00f to Gold24kSweepGlow.copy(alpha = (if (palette.isDark) 0.28f else 0.20f) * glowFactor),
+                        0.45f to Gold24kPolished.copy(alpha = (if (palette.isDark) 0.18f else 0.12f) * glowFactor),
                         1.00f to Color.Transparent,
                         center = Offset(if (isRtl) width * 0.22f else width * 0.78f, height * 0.22f),
                         radius = width * 0.65f,
@@ -496,7 +505,7 @@ private fun YawmiMetallicBottomBar(
                       }
                     val topRibbonBrush =
                       Brush.linearGradient(
-                        0.00f to Color(0xFFFFF4C4).copy(alpha = (if (palette.isDark) 0.22f else 0.16f) * glowFactor),
+                        0.00f to Gold24kTopRibbon.copy(alpha = (if (palette.isDark) 0.22f else 0.16f) * glowFactor),
                         0.60f to GOLD_BRIGHT.copy(alpha = 0.10f * glowFactor),
                         1.00f to Color.Transparent,
                         start = Offset(if (isRtl) width * 0.2f else width * 0.8f, 0f),
@@ -520,8 +529,8 @@ private fun YawmiMetallicBottomBar(
                     val foldCrestBrush =
                       Brush.linearGradient(
                         0.00f to Color.Transparent,
-                        0.48f to Color(0xFFF0C64C).copy(alpha = 0.24f * glowFactor),
-                        1.00f to Color(0xFFFFF3BE).copy(alpha = 0.32f * glowFactor),
+                        0.48f to Gold24kPolished.copy(alpha = 0.24f * glowFactor),
+                        1.00f to Gold24kFoldCrestTip.copy(alpha = 0.32f * glowFactor),
                         start = Offset(width * 0.40f, height),
                         end = Offset(startX, height * 0.62f),
                       )
@@ -532,8 +541,8 @@ private fun YawmiMetallicBottomBar(
                     val streakBrush =
                       Brush.linearGradient(
                         0.00f to Color.Transparent,
-                        0.35f to Color(0xFFFFF5CC).copy(alpha = 0.36f * glowFactor),
-                        0.72f to Color(0xFFFFF5CC).copy(alpha = 0.56f * glowFactor),
+                        0.35f to Gold24kSpecularStreak.copy(alpha = 0.36f * glowFactor),
+                        0.72f to Gold24kSpecularStreak.copy(alpha = 0.56f * glowFactor),
                         1.00f to Color.Transparent,
                         start = streakStart,
                         end = streakEnd,
@@ -542,17 +551,13 @@ private fun YawmiMetallicBottomBar(
                     // 4. Multi-layered beveled metallic rims
                     val outerChamferBrush =
                       Brush.verticalGradient(
-                        colors = listOf(Color(0xFF9E6F1A), Color(0xFF63410B)),
+                        colors = YawmiGold24kStops.OuterDropLipColors,
                         startY = 0f,
                         endY = height,
                       )
                     val primaryRimBrush =
                       Brush.linearGradient(
-                        0.00f to Color(0xFFFFF4C2),
-                        0.24f to Color(0xFFF0C64C),
-                        0.52f to Color(0xFF8F6216),
-                        0.78f to Color(0xFFC9982C),
-                        1.00f to Color(0xFFF7E292),
+                        colorStops = YawmiGold24kStops.PrimaryRimColorStops,
                         start = Offset(startX, 0f),
                         end = Offset(endX, height),
                       )
@@ -575,7 +580,7 @@ private fun YawmiMetallicBottomBar(
                       Brush.verticalGradient(
                         colors =
                           listOf(
-                            Color(0xFFFFF7D4).copy(alpha = 0.46f * glowFactor),
+                            Gold24kInnerHighlight.copy(alpha = 0.46f * glowFactor),
                             GOLD_CHAMPAGNE.copy(alpha = 0.14f * glowFactor),
                             Color.Transparent,
                           ),
@@ -587,7 +592,7 @@ private fun YawmiMetallicBottomBar(
                         colors =
                           listOf(
                             Color.Transparent,
-                            Color(0xFF7B5412).copy(alpha = 0.44f),
+                            Gold24kDeepShadow.copy(alpha = 0.44f),
                           ),
                         startY = height * 0.55f,
                         endY = height,
@@ -632,14 +637,14 @@ private fun YawmiMetallicBottomBar(
                       drawNavPinpointGlint(
                         center = topCornerGlintCenter,
                         radius = 9.5.dp.toPx(),
-                        coreColor = Color(0xFFFFFDF0),
+                        coreColor = Gold24kGlintCore,
                         intensity = (if (palette.isDark) 0.80f else 0.64f) * glowFactor,
                         crossArmPx = 3.4.dp.toPx(),
                       )
                       drawNavPinpointGlint(
                         center = bottomCornerGlintCenter,
                         radius = 7.dp.toPx(),
-                        coreColor = Color(0xFFFFFDF0),
+                        coreColor = Gold24kGlintCore,
                         intensity = (if (palette.isDark) 0.56f else 0.44f) * glowFactor,
                         crossArmPx = 2.4.dp.toPx(),
                       )
@@ -689,7 +694,7 @@ private fun YawmiMetallicBottomBar(
               Modifier
                 .width(1.dp)
                 .height(30.dp)
-                .background(if (palette.isDark) Color(0xFF2D271A) else semantic.borderSubtle)
+                .background(if (palette.isDark) DarkNavDivider else semantic.borderSubtle)
           )
         }
       }

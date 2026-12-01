@@ -47,6 +47,20 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.ui.components.YawmiOpaqueCardTier
 import com.example.ui.components.yawmiOpaqueMetallicCardSurface
+import com.example.ui.theme.DarkChipDisabledBg
+import com.example.ui.theme.DarkEditorErrorContainer
+import com.example.ui.theme.DarkEditorFocusedContainer
+import com.example.ui.theme.DarkEditorPlaceholder
+import com.example.ui.theme.DarkEditorSecondaryLabel
+import com.example.ui.theme.DarkEditorUnfocusedContainer
+import com.example.ui.theme.DarkEditorUnfocusedGold
+import com.example.ui.theme.DarkGoldSubtleFrameBorder
+import com.example.ui.theme.DarkInteractiveSurface
+import com.example.ui.theme.DarkSwitchDisabledBorder
+import com.example.ui.theme.DarkSwitchDisabledThumb
+import com.example.ui.theme.DarkSwitchDisabledTrack
+import com.example.ui.theme.DarkSwitchUncheckedThumb
+import com.example.ui.theme.DarkSwitchUncheckedTrack
 import com.example.ui.theme.DarkTextPrimary
 import com.example.ui.theme.GOLD_ANTIQUE
 import com.example.ui.theme.GOLD_BASE
@@ -54,6 +68,19 @@ import com.example.ui.theme.GOLD_BRIGHT
 import com.example.ui.theme.GOLD_CHAMPAGNE
 import com.example.ui.theme.GOLD_INK
 import com.example.ui.theme.LIGHT_GOLD_TEXT
+import com.example.ui.theme.LightChipDisabledBg
+import com.example.ui.theme.LightEditorErrorContainer
+import com.example.ui.theme.LightEditorPlaceholder
+import com.example.ui.theme.LightEditorSecondaryLabel
+import com.example.ui.theme.LightEditorUnfocusedGold
+import com.example.ui.theme.LightInteractiveSurface
+import com.example.ui.theme.LightSurface
+import com.example.ui.theme.LightSwitchDisabledBorder
+import com.example.ui.theme.LightSwitchDisabledThumb
+import com.example.ui.theme.LightSwitchDisabledTrack
+import com.example.ui.theme.LightSwitchUncheckedBorder
+import com.example.ui.theme.LightSwitchUncheckedThumb
+import com.example.ui.theme.LightSwitchUncheckedTrack
 import com.example.ui.theme.LightTextPrimary
 import com.example.ui.theme.LocalYawmiMetallicPalette
 import com.example.ui.theme.LocalYawmiSemanticColors
@@ -73,7 +100,7 @@ internal fun taskEditorGoldDividerColor(): Color {
 @Composable
 internal fun taskEditorSecondaryLabelColor(): Color {
   val palette = LocalYawmiMetallicPalette.current
-  return if (palette.isDark) Color(0xFFE3DDD0) else Color(0xFF4F493F)
+  return if (palette.isDark) DarkEditorSecondaryLabel else LightEditorSecondaryLabel
 }
 
 @Composable
@@ -81,15 +108,16 @@ internal fun taskEditorGoldTextFieldColors(): TextFieldColors {
   val palette = LocalYawmiMetallicPalette.current
   val focusedGold = if (palette.isDark) GOLD_BRIGHT else LIGHT_GOLD_TEXT
   val unfocusedGold =
-    if (palette.isDark) Color(0xFFA67F2E) else Color(0xFFB38E3E)
+    if (palette.isDark) DarkEditorUnfocusedGold else LightEditorUnfocusedGold
   val focusedLabel = if (palette.isDark) GOLD_CHAMPAGNE else LIGHT_GOLD_TEXT
   val unfocusedLabel = taskEditorSecondaryLabelColor()
-  val focusedContainer = if (palette.isDark) Color(0xFF1F180E) else Color(0xFFFFFFFF)
-  val unfocusedContainer = if (palette.isDark) Color(0xFF17130C) else Color(0xFFFCF8EE)
-  val errorContainer = if (palette.isDark) Color(0xFF241310) else Color(0xFFFFF5F3)
+  val focusedContainer = if (palette.isDark) DarkEditorFocusedContainer else LightSurface
+  val unfocusedContainer =
+    if (palette.isDark) DarkEditorUnfocusedContainer else LightInteractiveSurface
+  val errorContainer = if (palette.isDark) DarkEditorErrorContainer else LightEditorErrorContainer
   val textColor = if (palette.isDark) DarkTextPrimary else LightTextPrimary
   val placeholderColor =
-    if (palette.isDark) Color(0xFFAFA695) else Color(0xFF6B6356)
+    if (palette.isDark) DarkEditorPlaceholder else LightEditorPlaceholder
 
   return OutlinedTextFieldDefaults.colors(
     focusedTextColor = textColor,
@@ -118,14 +146,14 @@ internal fun taskEditorGoldSwitchColors(): SwitchColors {
     checkedThumbColor = GOLD_INK,
     checkedTrackColor = GOLD_BASE,
     checkedBorderColor = GOLD_CHAMPAGNE.copy(alpha = 0.72f),
-    uncheckedThumbColor = if (palette.isDark) Color(0xFFCEC5B3) else Color(0xFF706553),
-    uncheckedTrackColor = if (palette.isDark) Color(0xFF1F1A12) else Color(0xFFECE4D2),
-    uncheckedBorderColor = if (palette.isDark) Color(0xFF6B5322) else Color(0xFFBFA66B),
+    uncheckedThumbColor = if (palette.isDark) DarkSwitchUncheckedThumb else LightSwitchUncheckedThumb,
+    uncheckedTrackColor = if (palette.isDark) DarkSwitchUncheckedTrack else LightSwitchUncheckedTrack,
+    uncheckedBorderColor = if (palette.isDark) DarkGoldSubtleFrameBorder else LightSwitchUncheckedBorder,
     disabledCheckedThumbColor = GOLD_INK.copy(alpha = 0.55f),
     disabledCheckedTrackColor = GOLD_BASE.copy(alpha = 0.35f),
-    disabledUncheckedThumbColor = if (palette.isDark) Color(0xFF777063) else Color(0xFFA59C8C),
-    disabledUncheckedTrackColor = if (palette.isDark) Color(0xFF17140F) else Color(0xFFF3EEE3),
-    disabledUncheckedBorderColor = if (palette.isDark) Color(0xFF3A301C) else Color(0xFFD9CDB2),
+    disabledUncheckedThumbColor = if (palette.isDark) DarkSwitchDisabledThumb else LightSwitchDisabledThumb,
+    disabledUncheckedTrackColor = if (palette.isDark) DarkSwitchDisabledTrack else LightSwitchDisabledTrack,
+    disabledUncheckedBorderColor = if (palette.isDark) DarkSwitchDisabledBorder else LightSwitchDisabledBorder,
   )
 }
 
@@ -327,8 +355,8 @@ internal fun TaskEditorGoldFilterChip(
   val isGoldActive = enabled && (selected || isPressed)
   val shape = MaterialTheme.shapes.small
 
-  val inactiveSurface = if (palette.isDark) Color(0xFF1A150E) else Color(0xFFFCF8EE)
-  val inactiveBorder = if (palette.isDark) Color(0xFF6B5322) else semantic.borderSubtle
+  val inactiveSurface = if (palette.isDark) DarkInteractiveSurface else LightInteractiveSurface
+  val inactiveBorder = if (palette.isDark) DarkGoldSubtleFrameBorder else semantic.borderSubtle
   val inactiveContent = taskEditorSecondaryLabelColor()
   val contentColor =
     when {
@@ -360,8 +388,8 @@ internal fun TaskEditorGoldFilterChip(
               Modifier
                 .background(
                   if (selected) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f)
-                  else if (palette.isDark) Color(0xFF15120D)
-                  else Color(0xFFF3EEE3),
+                  else if (palette.isDark) DarkChipDisabledBg
+                  else LightChipDisabledBg,
                   shape,
                 )
                 .border(

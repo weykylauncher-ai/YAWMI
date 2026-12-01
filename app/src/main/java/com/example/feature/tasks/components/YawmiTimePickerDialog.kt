@@ -40,9 +40,16 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.components.YawmiMetallicDialogSurface
 import com.example.ui.components.YawmiMetallicIconBadge
+import com.example.ui.theme.DarkTimePickerContainer
+import com.example.ui.theme.DarkTimePickerDialBg
+import com.example.ui.theme.DarkTimePickerSelectedContainer
 import com.example.ui.theme.GOLD_BASE
 import com.example.ui.theme.GOLD_CHAMPAGNE
 import com.example.ui.theme.GOLD_INK
+import com.example.ui.theme.LightTimePickerDialBg
+import com.example.ui.theme.LightTimePickerPeriodContainer
+import com.example.ui.theme.LightTimePickerSelectedContainer
+import com.example.ui.theme.LightTimePickerUnselectedContainer
 import com.example.ui.theme.LocalYawmiMetallicPalette
 import java.time.LocalTime
 
@@ -74,7 +81,7 @@ fun YawmiTimePickerDialog(
 
     val timePickerColors =
       TimePickerDefaults.colors(
-        clockDialColor = if (palette.isDark) Color(0xFF14100A) else Color(0xFFFAF5E8),
+        clockDialColor = if (palette.isDark) DarkTimePickerDialBg else LightTimePickerDialBg,
         clockDialSelectedContentColor = GOLD_INK,
         clockDialUnselectedContentColor = MaterialTheme.colorScheme.onSurface,
         selectorColor = GOLD_BASE,
@@ -82,13 +89,13 @@ fun YawmiTimePickerDialog(
         periodSelectorBorderColor = GOLD_BASE,
         periodSelectorSelectedContainerColor = GOLD_BASE,
         periodSelectorUnselectedContainerColor =
-          if (palette.isDark) Color(0xFF1C160E) else Color(0xFFF3ECE0),
+          if (palette.isDark) DarkTimePickerContainer else LightTimePickerPeriodContainer,
         periodSelectorSelectedContentColor = GOLD_INK,
         periodSelectorUnselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         timeSelectorSelectedContainerColor =
-          if (palette.isDark) Color(0xFF3A2D13) else Color(0xFFF4E3B5),
+          if (palette.isDark) DarkTimePickerSelectedContainer else LightTimePickerSelectedContainer,
         timeSelectorUnselectedContainerColor =
-          if (palette.isDark) Color(0xFF1C160E) else Color(0xFFF2EBDC),
+          if (palette.isDark) DarkTimePickerContainer else LightTimePickerUnselectedContainer,
         timeSelectorSelectedContentColor =
           if (palette.isDark) GOLD_CHAMPAGNE else GOLD_INK,
         timeSelectorUnselectedContentColor = MaterialTheme.colorScheme.onSurface,

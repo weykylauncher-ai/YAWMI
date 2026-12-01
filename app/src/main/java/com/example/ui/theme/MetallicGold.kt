@@ -131,7 +131,7 @@ fun rememberMetallicSheenBrush(): Brush {
   return palette.sheenBrush(layoutDirection)
 }
 
-private fun directionalLinearBrush(
+internal fun directionalLinearBrush(
   colors: List<Color>,
   layoutDirection: LayoutDirection,
 ): Brush =
@@ -150,7 +150,7 @@ private fun directionalLinearBrush(
       )
   }
 
-private fun directionalHorizontalBrush(
+internal fun directionalHorizontalBrush(
   colors: List<Color>,
   layoutDirection: LayoutDirection,
 ): Brush =
@@ -168,3 +168,216 @@ private fun directionalHorizontalBrush(
         end = Offset(0f, 0f),
       )
   }
+
+// =============================================================================
+// Centralized Gradient & Surface Stop Tokens
+// =============================================================================
+internal object YawmiMetallicCardGradientTokens {
+  val DarkGoldAccentedStops: List<Color> =
+    listOf(
+      DarkCardAccentedTop,
+      DarkPrimaryContainer,
+      DarkCardAccentedLower,
+      DarkCardAccentedBottom,
+    )
+
+  val LightGoldAccentedStops: List<Color> =
+    listOf(
+      LightCardAccentedTop,
+      LightTertiaryContainer,
+      LightPrimaryContainer,
+    )
+
+  val DarkChipSelectedStops: List<Color> =
+    listOf(
+      DarkCardAccentedTop,
+      DarkPrimaryContainer,
+      DarkChipSelectedBottom,
+    )
+
+  val LightChipSelectedStops: List<Color> = LightGoldAccentedStops
+}
+
+internal object YawmiMetallicButtonGradientTokens {
+  val PressedFoilStops: List<Color> =
+    listOf(
+      GOLD_BRIGHT,
+      GOLD_BASE,
+      GOLD_BASE,
+      GOLD_DEEP,
+    )
+}
+
+internal object YawmiMetallicProgressGradientTokens {
+  val ActiveArcStops: List<Color> =
+    listOf(
+      GOLD_CHAMPAGNE,
+      GOLD_BRIGHT,
+      GOLD_BASE,
+      GOLD_DEEP,
+      GOLD_BASE,
+    )
+}
+
+internal object YawmiGold24kStops {
+  val HeroFoilColorStops: Array<Pair<Float, Color>> =
+    arrayOf(
+      0.00f to Gold24kDeepShadow,
+      0.15f to Gold24kAntique,
+      0.34f to Gold24kRich,
+      0.56f to Gold24kPolished,
+      0.76f to Gold24kChampagne,
+      1.00f to Gold24kMidShadow,
+    )
+
+  val InteractiveFoilColorStops: Array<Pair<Float, Color>> =
+    arrayOf(
+      0.00f to Gold24kFoilBaseStart,
+      0.15f to GOLD_DEEP,
+      0.34f to Gold24kRich,
+      0.56f to Gold24kPolished,
+      0.78f to Gold24kChampagne,
+      1.00f to Gold24kAntique,
+    )
+
+  val FabNormalFoilColorStops: Array<Pair<Float, Color>> =
+    arrayOf(
+      0.00f to Gold24kFoilBaseStart,
+      0.15f to GOLD_DEEP,
+      0.35f to Gold24kRich,
+      0.56f to Gold24kPolished,
+      0.78f to Gold24kChampagne,
+      1.00f to Gold24kAntique,
+    )
+
+  val FabPressedFoilColorStops: Array<Pair<Float, Color>> =
+    arrayOf(
+      0.00f to Gold24kDeepShadow,
+      0.18f to Gold24kAntique,
+      0.42f to GOLD_DEEP,
+      0.68f to Gold24kRich,
+      0.88f to Gold24kAmber,
+      1.00f to Gold24kDeepShadow,
+    )
+
+  val CompactTextFoilColorStops: Array<Pair<Float, Color>> =
+    arrayOf(
+      0.00f to Gold24kCompactStart,
+      0.16f to Gold24kCompactAntique,
+      0.36f to Gold24kWarmMid,
+      0.58f to Gold24kBrightMid,
+      0.80f to Gold24kChampagne,
+      1.00f to Gold24kCompactEnd,
+    )
+
+  val CompactPressedFoilColorStops: Array<Pair<Float, Color>> =
+    arrayOf(
+      0.00f to Gold24kPressedStart,
+      0.18f to Gold24kPressedAntique,
+      0.42f to Gold24kRich,
+      0.68f to Gold24kWarmMid,
+      0.88f to Gold24kAmber,
+      1.00f to Gold24kPressedStart,
+    )
+
+  val OuterDropLipColors: List<Color> = listOf(Gold24kAntique, Gold24kDropLipBottom)
+
+  val PrimaryRimColorStops: Array<Pair<Float, Color>> =
+    arrayOf(
+      0.00f to Gold24kPrimaryRimLight,
+      0.24f to Gold24kPolished,
+      0.52f to Gold24kMidShadow,
+      0.78f to Gold24kRich,
+      1.00f to Gold24kChampagne,
+    )
+}
+
+internal object YawmiOpaqueSurfaceTokens {
+  val DarkProminentBaseStops: Array<Pair<Float, Color>> =
+    arrayOf(
+      0.00f to DarkObsidianProminent0,
+      0.35f to DarkObsidianProminent1,
+      0.72f to DarkObsidianProminent2,
+      1.00f to DarkObsidianProminent3,
+    )
+
+  val DarkStandardBaseStops: Array<Pair<Float, Color>> =
+    arrayOf(
+      0.00f to DarkObsidianStandard0,
+      0.38f to DarkObsidianStandard1,
+      0.75f to DarkObsidianStandard2,
+      1.00f to DarkObsidianStandard3,
+    )
+
+  val DarkMetricBaseStops: Array<Pair<Float, Color>> =
+    arrayOf(
+      0.00f to DarkObsidianMetric0,
+      0.42f to DarkObsidianMetric1,
+      0.78f to DarkObsidianMetric2,
+      1.00f to DarkObsidianMetric3,
+    )
+
+  val LightProminentBaseStops: Array<Pair<Float, Color>> =
+    arrayOf(
+      0.00f to LightIvoryProminent0,
+      0.42f to LightIvoryProminent1,
+      0.78f to LightIvoryProminent2,
+      1.00f to LightIvoryProminent3,
+    )
+
+  val LightStandardBaseStops: Array<Pair<Float, Color>> =
+    arrayOf(
+      0.00f to LightIvoryStandard0,
+      0.45f to LightIvoryStandard1,
+      0.80f to LightIvoryStandard2,
+      1.00f to LightIvoryStandard3,
+    )
+
+  val LightMetricBaseStops: Array<Pair<Float, Color>> =
+    arrayOf(
+      0.00f to LightIvoryMetric0,
+      0.45f to LightIvoryMetric1,
+      0.82f to LightIvoryMetric2,
+      1.00f to LightIvoryMetric3,
+    )
+
+  val DarkOuterChamferColors: List<Color> = listOf(DarkChamferTop, DarkChamferBottom)
+  val LightOuterChamferColors: List<Color> = listOf(LightChamferTop, LightChamferBottom)
+
+  val ProminentPrimaryRimStops: Array<Pair<Float, Color>> =
+    arrayOf(
+      0.00f to ProminentRimStart,
+      0.22f to Gold24kPolished,
+      0.50f to Gold24kAntique,
+      0.76f to GOLD_BASE,
+      1.00f to ProminentRimEnd,
+    )
+
+  val StandardPrimaryRimStops: Array<Pair<Float, Color>> =
+    arrayOf(
+      0.00f to StandardRimStart,
+      0.26f to StandardRimUpper,
+      0.54f to StandardRimCenter,
+      0.80f to StandardRimLower,
+      1.00f to StandardRimEnd,
+    )
+
+  val BevelPrimaryRimStops: Array<Pair<Float, Color>> =
+    arrayOf(
+      0.00f to BevelRimStart,
+      0.24f to Gold24kAmber,
+      0.52f to BevelRimCenter,
+      0.78f to BevelRimLower,
+      1.00f to BevelRimEnd,
+    )
+
+  val DarkDropdownSelectedStops: List<Color> =
+    listOf(DarkMenuSelected0, DarkMenuSelected1, DarkMenuSelected2)
+
+  val LightDropdownSelectedStops: List<Color> =
+    listOf(LightMenuSelected0, LightMenuSelected1, LightMenuSelected2)
+
+  val DarkBottomBarDockColors: List<Color> = listOf(DarkBottomBarTop, DarkBottomBarBottom)
+  val LightBottomBarDockColors: List<Color> = listOf(Color.White, LightBottomBarBottom)
+}
+

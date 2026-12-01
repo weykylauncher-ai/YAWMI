@@ -37,12 +37,14 @@ import com.example.feature.tasks.components.yawmi24kGoldFoilSurface
 import com.example.ui.components.YawmiOpaqueCardTier
 import com.example.ui.components.yawmiOpaqueMetallicCardSurface
 import com.example.ui.components.yawmiScreenBackground
+import com.example.ui.theme.DarkTintedTodayCellBg
 import com.example.ui.theme.GOLD_ANTIQUE
 import com.example.ui.theme.GOLD_BASE
 import com.example.ui.theme.GOLD_BRIGHT
 import com.example.ui.theme.GOLD_CHAMPAGNE
 import com.example.ui.theme.GOLD_INK
 import com.example.ui.theme.LIGHT_GOLD_TEXT
+import com.example.ui.theme.LightIconBadgeBg
 import com.example.ui.theme.LocalYawmiMetallicPalette
 
 @Composable
@@ -145,7 +147,7 @@ private fun PlaceholderGoldHaloBadge(
   isDark: Boolean,
   iconContent: @Composable () -> Unit,
 ) {
-  val medallionBg = if (isDark) Color(0xFF282011) else Color(0xFFF6E7BE)
+  val medallionBg = if (isDark) DarkTintedTodayCellBg else LightIconBadgeBg
   val medallionBorder =
     if (isDark) GOLD_BASE.copy(alpha = 0.62f) else LIGHT_GOLD_TEXT.copy(alpha = 0.45f)
 
